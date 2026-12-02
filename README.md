@@ -1,52 +1,46 @@
-# React + TypeScript + Vite
+# El Panorama
 
-https://alfesito.github.io/El-Panorama/
+Frontend de noticias construido con React, TypeScript y Vite. Muestra noticias y tendencias del repositorio `ES-News-Topics`, permite buscar por texto o tendencia y presenta análisis históricos generados por el proyecto Python.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Desarrollo
 
-Currently, two official plugins are available:
+Requiere Node.js y npm.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm ci
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Comprobaciones disponibles:
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```bash
+npm run build
+npm run lint
 ```
+
+## Datos y flujo
+
+- `src/App.tsx` carga noticias y tendencias desde las URL configuradas en `src/config/config.tsx`.
+- Las URL actuales apuntan a los JSON publicados en la rama `main` de `ES-News-Topics`.
+- `src/SearchPage.tsx` muestra y filtra noticias; `src/AnalysisCard.tsx` consume el análisis histórico incluido en `src/config/json/analisis_historico.json`.
+- `src/config/json/merged_json.json` es un conjunto de datos local importado por el proyecto (incluido también como mock cuando `use_server` es `false`).
+- El despliegue está configurado para GitHub Pages bajo `/El-Panorama/` en `vite.config.ts`.
+
+Hay una diferencia de esquema que debe resolverse con cuidado: el productor Python genera `subtitle` (singular) e `image` como objeto `{ url, credits }`, mientras `SearchPage.tsx` declara `subtitles` e `image` como texto. Los datos locales usan `subtitles` y omiten normalmente `image`. No asumas que los tipos actuales describen todos los datos remotos; valida ambos JSON y coordina cualquier migración con `ES-News-Topics`.
+
+## Estructura principal
+
+- `src/App.tsx`: carga de datos y estados de carga/error.
+- `src/SearchPage.tsx`: búsqueda, lista y navegación de noticias.
+- `src/AnalysisCard.tsx`: listado y detalle de análisis históricos.
+- `src/WebViewPage.tsx`: apertura de una noticia en iframe o pestaña externa.
+- `src/config/config.tsx`: URL de noticias, tendencias y modo servidor.
+- `src/config/json/`: datos locales versionados.
+- `scripts/download-analysis.sh`: descarga el JSON histórico del otro repositorio.
+
+## Notas para cambios
+
+- Conserva los nombres de campos compatibles con los JSON de `ES-News-Topics` o actualiza productor y consumidor juntos.
+- El frontend es estático; no pongas claves de proveedores de IA ni secretos en `src/`.
+- Trata el texto de noticias y las conclusiones de IA como contenido no verificado. La interfaz puede presentar una síntesis, pero no debe afirmar que la IA garantiza objetividad.
+- Revisa `PROXIMOS_PASOS.md` en el repositorio `ES-News-Topics` para prioridades compartidas.
