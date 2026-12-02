@@ -188,7 +188,7 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
               <span>Buscar</span>
             </button>
             {showSearch && (
-              <form id="news-search-panel" className="header-search-panel" onSubmit={submitSearch}>
+              <form id="news-search-panel" className="header-search-panel" role="search" onSubmit={submitSearch}>
                 <label className="sr-only" htmlFor="news-search-input">Buscar noticias</label>
                 <input
                   ref={searchInputRef}
@@ -202,7 +202,6 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
                   }}
                   placeholder="Buscar noticias, medios o temas…"
                 />
-                <button className="search-btn" type="submit">Buscar</button>
               </form>
             )}
           </div>
