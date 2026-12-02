@@ -402,14 +402,6 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
                         <h2 className="news-title">{item.title}</h2>
                         {subtitle && <p className="news-excerpt">{subtitle}</p>}
 
-                        {(item.tags ?? []).length > 0 && (
-                          <div className="tags-row">
-                            {(item.tags ?? []).slice(0, 3).map((tag, tagIndex) => (
-                              <span key={`${tag}-${tagIndex}`} className="tag-pill">{tag}</span>
-                            ))}
-                          </div>
-                        )}
-
                         <div className="news-card-footer">
                           <span className="news-author">{item.author || 'Redacción'}</span>
                           <button

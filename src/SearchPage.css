@@ -726,29 +726,6 @@ body {
   }
 }
 
-/* Tags */
-.tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-}
-
-.tag-pill {
-  padding: 0.3rem 0.65rem;
-  color: #514d46;
-  background: #e9e4dc;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 550;
-  line-height: 1.3;
-}
-
-.news-card-featured .tag-pill {
-  color: #eeece7;
-  background: #34322e;
-}
-
 .news-card-footer {
   display: flex;
   width: 100%;
@@ -1054,11 +1031,6 @@ body {
     border-radius: 9px;
   }
 
-  .tag-pill {
-    font-size: 0.75rem;
-    padding: 0.25rem 0.625rem;
-  }
-
   .read-more-btn {
     padding: 0.5rem 1rem;
     font-size: 0.85rem;
@@ -1100,11 +1072,6 @@ body {
 @media (prefers-contrast: high) {
   .news-card {
     background: linear-gradient(135deg, #1e40af 0%, #047857 100%);
-  }
-
-  .tag-pill {
-    background: rgba(255, 255, 255, 0.3);
-    font-weight: 600;
   }
 
   .trend-item {
