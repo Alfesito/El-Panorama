@@ -13,6 +13,7 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 ## Jerarquía tipográfica
 
 - Combina titulares con una serif editorial y navegación, controles y metadatos con una sans serif legible.
+- Mantén esa pareja tipográfica en todas las vistas con los tokens `--font-editorial` y `--font-sans`; reserva la serif para titulares y la sans para lectura, etiquetas y controles.
 - Define roles para titular principal, titulares secundarios, resumen, etiquetas, medio y fecha.
 - Da prioridad visual al titular; mantiene autor, fecha y fuente visibles, pero con menor peso tipográfico.
 - Usa interlineado cómodo, límites de ancho para los titulares y tamaños adaptables a móvil, tablet y escritorio.
@@ -39,6 +40,8 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 - Conserva la marca propia, el logo existente y los criterios editoriales del proyecto.
 - En escritorio, aprovecha dos o tres columnas con una noticia principal dominante. En tablet y móvil, reorganiza los módulos en una sola columna y prioriza titular, fuente y fecha.
 - Renderiza 20 noticias al inicio y añade otras 20 cerca del final del listado. Mantén también un botón accesible para cargar más.
+- Ordena los temas por `news_count` descendente y reparte las noticias en rondas: una selección aleatoria del tema más puntuado, otra del siguiente y así sucesivamente. Evita repetir artículos y deja al final los que no estén asociados a un tema puntuado.
+- Mantén compacta la noticia destacada y reduce moderadamente el tamaño de las tarjetas secundarias para que se vean más noticias sin perder legibilidad.
 
 ## Criterios de implementación
 

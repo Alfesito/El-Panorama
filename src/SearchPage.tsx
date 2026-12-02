@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import './SearchPage.css';
 import WebViewPage from './WebViewPage';
 import AnalysisCard from './AnalysisCard';
@@ -11,9 +11,78 @@ type SearchPageProps = {
 
 const NEWS_BATCH_SIZE = 20;
 
+const normalizeText = (text: string): string => text
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '');
+
+function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsItem[] {
+  const rankedTopics = [...(trends ?? [])]
+    .filter((trend) => trend.news_count > 0)
+    .sort((a, b) => b.news_count - a.news_count);
+
+  if (rankedTopics.length === 0 || items.length < 2) return [...items];
+
+  const topicBuckets = rankedTopics.map((topic) => {
+    const topicText = normalizeText(topic.title);
+    const topicWords = topicText.split(/\s+/).filter(Boolean);
+
+    const matches = items.filter((item) => {
+      const tags = item.tags ?? [];
+      const normalizedTags = tags.map(normalizeText);
+      const articleWords = normalizeText([
+        item.title,
+        item.subtitle ?? item.subtitles ?? '',
+        item.body ?? '',
+        ...tags
+      ].join(' ')).split(/\W+/).filter(Boolean);
+
+      return normalizedTags.some((tag) => tag === topicText) ||
+        (topicWords.length > 0 && topicWords.every((word) => articleWords.includes(word)));
+    });
+
+    // Baraja cada tema para que varias cargas no muestren siempre el mismo artículo primero.
+    for (let index = matches.length - 1; index > 0; index -= 1) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [matches[index], matches[randomIndex]] = [matches[randomIndex], matches[index]];
+    }
+
+    return matches;
+  });
+
+  const ordered: NewsItem[] = [];
+  const seen = new Set<string>();
+  const maxBucketSize = Math.max(0, ...topicBuckets.map((bucket) => bucket.length));
+
+  // Reparte los artículos en rondas siguiendo la puntuación descendente de los temas.
+  for (let round = 0; round < maxBucketSize; round += 1) {
+    for (const bucket of topicBuckets) {
+      const item = bucket[round];
+      if (!item) continue;
+
+      const key = item.url || String(item.id ?? item.title);
+      if (seen.has(key)) continue;
+
+      seen.add(key);
+      ordered.push(item);
+    }
+  }
+
+  // Conserva también al final noticias que no estén asociadas a un tema puntuado.
+  for (const item of items) {
+    const key = item.url || String(item.id ?? item.title);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ordered.push(item);
+  }
+
+  return ordered;
+}
+
 export default function SearchPage({ items, trends }: SearchPageProps) {
   const [query, setQuery] = useState('');
-  const [finaldata, setFinaldata] = useState<NewsItem[]>(items);
+  const prioritizedItems = useMemo(() => prioritizeNewsByTopic(items, trends), [items, trends]);
+  const [finaldata, setFinaldata] = useState<NewsItem[]>(prioritizedItems);
   const [visibleCount, setVisibleCount] = useState(NEWS_BATCH_SIZE);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [showAnalysis, setShowAnalysis] = useState(false);
@@ -22,6 +91,10 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const visibleItems = finaldata.slice(0, visibleCount);
+
+  useEffect(() => {
+    setFinaldata(prioritizedItems);
+  }, [prioritizedItems]);
 
   useEffect(() => {
     setVisibleCount(Math.min(NEWS_BATCH_SIZE, finaldata.length));
@@ -50,20 +123,12 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
     return () => observer.disconnect();
   }, [finaldata.length, visibleCount]);
 
-  // Función auxiliar para normalizar texto (eliminar acentos)
-  const normalizeText = (text: string): string => {
-    return text
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-  };
-
   const filterItems = (searchText: string): NewsItem[] => {
     const searchWords = searchText.trim().split(/\s+/).map(normalizeText).filter(Boolean);
-    if (searchWords.length === 0) return items;
+    if (searchWords.length === 0) return prioritizeNewsByTopic(items, trends);
 
     const uniqueTitles = new Set<string>();
-    return items.filter((item) => {
+    const matches = items.filter((item) => {
       const itemText = normalizeText([
         item.title,
         item.subtitle ?? item.subtitles ?? '',
@@ -75,6 +140,8 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
       uniqueTitles.add(item.title);
       return true;
     });
+
+    return prioritizeNewsByTopic(matches, trends);
   };
 
   // Función para formatear fecha relativa
@@ -219,6 +286,8 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
               <div className="trends-list">
                 {trends
                   ?.filter((trend) => trend.news_count > 0)
+                  .slice()
+                  .sort((a, b) => b.news_count - a.news_count)
                   .slice(0, 8)
                   .map((trend) => (
                     <button

@@ -5,9 +5,7 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -424,7 +422,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 1rem;
+  gap: 0.8rem;
 }
 
 /* Noticia principal y tarjetas editoriales */
@@ -467,7 +465,7 @@ body {
 .news-card-featured.has-image {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  min-height: 340px;
+  min-height: 290px;
 }
 
 .news-image-wrap {
@@ -486,7 +484,7 @@ body {
 }
 
 .news-card-featured .news-image-figure {
-  min-height: 340px;
+  min-height: 290px;
 }
 
 .news-card.has-image:not(.news-card-featured) .news-image-wrap {
@@ -527,12 +525,12 @@ body {
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.8rem;
-  padding: clamp(1rem, 2.2vw, 1.7rem);
+  gap: 0.65rem;
+  padding: clamp(0.85rem, 1.8vw, 1.35rem);
 }
 
 .news-card-featured:not(.has-image) .news-card-content {
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
 }
 
 .news-eyebrow {
@@ -561,15 +559,15 @@ body {
 .news-title {
   margin: 0;
   color: inherit;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-family: var(--font-editorial);
+  font-size: clamp(1.1rem, 1.7vw, 1.5rem);
   font-weight: 500;
   line-height: 1.16;
   text-wrap: pretty;
 }
 
 .news-card-featured .news-title {
-  font-size: clamp(1.75rem, 3.2vw, 2.8rem);
+  font-size: clamp(1.55rem, 2.6vw, 2.35rem);
   line-height: 1.08;
 }
 
@@ -645,6 +643,10 @@ body {
   }
 
   .news-card-featured.has-image .news-image-figure {
+    min-height: 0;
+  }
+
+  .news-card-featured.has-image {
     min-height: 0;
   }
 }
@@ -950,7 +952,7 @@ body {
   }
 
   .news-card-featured .news-title {
-    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    font-size: clamp(1.45rem, 6vw, 1.9rem);
   }
 
   .news-title {
