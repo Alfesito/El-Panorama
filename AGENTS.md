@@ -25,3 +25,10 @@ Este repositorio contiene solo el frontend de El Panorama. El scraper, los JSON 
 - No presentes un análisis generado como garantía de objetividad ni inventes hechos que no aparezcan en las fuentes.
 - Si cambia el esquema de noticias, coordina el cambio con `ES-News-Topics` y documenta compatibilidad/transición.
 - No edites los JSON grandes de datos para arreglar la lógica de la interfaz.
+
+## Guía visual
+
+- Para cambios en componentes o estilos, sigue `.claude/rules/diseno-frontend.md`. OpenCode carga esa guía mediante `opencode.json`; Claude Code la carga como regla del proyecto.
+- La dirección visual está resumida en [`.claude/rules/formato-editorial.md`](.claude/rules/formato-editorial.md). Aplica sus patrones al contenido y la marca propios de El Panorama.
+- Mantén vistas de noticias y análisis adaptables a móvil, tablet y escritorio. Los pies de imagen y textos auxiliares de tarjeta deben ocupar como máximo dos líneas visibles, conservando el texto completo accesible.
+- No elijas ni cambies por tu cuenta la identidad de marca (tipografía, paleta o logo). Propón opciones y espera una decisión antes de convertirlas en el sistema visual del producto.

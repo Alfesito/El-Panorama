@@ -1,39 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import './SearchPage.css';
 import WebViewPage from './WebViewPage';
 import AnalysisCard from './AnalysisCard';
-
-type Item = {
-  author: string;
-  date: string;
-  subtitles: string;
-  body?: string; // ← AÑADIDO (opcional)
-  tags: string[];
-  title: string;
-  url: string;
-  newspaper: string;
-  image?: string;
-};
-
-type TrendsItem = {
-  id: number;
-  title: string;
-  source: string;
-  volume: string;
-  timeframe: string;
-  news_count: number;
-};
+import type { NewsItem, TrendsItem } from './types';
 
 type SearchPageProps = {
-  items: Item[];
+  items: NewsItem[];
   trends?: TrendsItem[];
 };
 
+const NEWS_BATCH_SIZE = 20;
+
 export default function SearchPage({ items, trends }: SearchPageProps) {
   const [query, setQuery] = useState('');
-  const [finaldata, setFinaldata] = useState<Item[]>(items);
+  const [finaldata, setFinaldata] = useState<NewsItem[]>(items);
+  const [visibleCount, setVisibleCount] = useState(NEWS_BATCH_SIZE);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [showAnalysis, setShowAnalysis] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const visibleItems = finaldata.slice(0, visibleCount);
+
+  useEffect(() => {
+    setVisibleCount(Math.min(NEWS_BATCH_SIZE, finaldata.length));
+  }, [finaldata]);
+
+  useEffect(() => {
+    if (showSearch) searchInputRef.current?.focus();
+  }, [showSearch]);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || visibleCount >= finaldata.length || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisibleCount((count) => Math.min(count + NEWS_BATCH_SIZE, finaldata.length));
+        }
+      },
+      { rootMargin: '500px 0px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [finaldata.length, visibleCount]);
 
   // Función auxiliar para normalizar texto (eliminar acentos)
   const normalizeText = (text: string): string => {
@@ -43,10 +58,31 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
       .replace(/[\u0300-\u036f]/g, '');
   };
 
+  const filterItems = (searchText: string): NewsItem[] => {
+    const searchWords = searchText.trim().split(/\s+/).map(normalizeText).filter(Boolean);
+    if (searchWords.length === 0) return items;
+
+    const uniqueTitles = new Set<string>();
+    return items.filter((item) => {
+      const itemText = normalizeText([
+        item.title,
+        item.subtitle ?? item.subtitles ?? '',
+        item.body ?? '',
+        ...(item.tags ?? [])
+      ].join(' '));
+      const matches = searchWords.every((word) => itemText.includes(word));
+      if (!matches || uniqueTitles.has(item.title)) return false;
+      uniqueTitles.add(item.title);
+      return true;
+    });
+  };
+
   // Función para formatear fecha relativa
   const formatRelativeTime = (dateString: string): string => {
     try {
+      if (!dateString) return 'Fecha no disponible';
       const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return dateString;
       const now = new Date();
       const diffInMs = now.getTime() - date.getTime();
       const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
@@ -73,72 +109,29 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
         const years = Math.floor(diffInDays / 365);
         return `Hace ${years} año${years !== 1 ? 's' : ''}`;
       }
-    } catch (error) {
+    } catch {
       return dateString;
     }
   };
 
   const filterByQuery = () => {
-    const searchWords = query.trim().split(/\s+/).map(normalizeText);
-    
-    if (searchWords.length === 0 || searchWords[0] === '') {
-      setFinaldata(items);
-      return;
-    }
-    
-    const uniqueTitles = new Set<string>();
-    
-    const filtered = items.filter((item) => {
-      // Incluir body si existe
-      const itemText = normalizeText(
-        [
-          item.title, 
-          item.subtitles, 
-          item.body || '', // ← AÑADIDO
-          ...item.tags
-        ].join(' ')
-      );
-      
-      // Verifica que TODAS las palabras de búsqueda estén presentes
-      const matches = searchWords.every((word) => itemText.includes(word));
-      
-      if (matches && !uniqueTitles.has(item.title)) {
-        uniqueTitles.add(item.title);
-        return true;
-      }
-      return false;
-    });
-    
-    setFinaldata(filtered);
+    setFinaldata(filterItems(query));
+  };
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    filterByQuery();
+    setShowSearch(false);
   };
 
   const filterByTrend = (trendTitle: string) => {
-    const searchWords = trendTitle.trim().split(/\s+/).map(normalizeText);
-    const uniqueTitles = new Set<string>();
-    
-    const filtered = items.filter((item) => {
-      // Incluir body si existe
-      const itemText = normalizeText(
-        [
-          item.title, 
-          item.subtitles, 
-          item.body || '', // ← AÑADIDO
-          ...item.tags
-        ].join(' ')
-      );
-      
-      // Verifica que TODAS las palabras del trend estén presentes
-      const matches = searchWords.every((word) => itemText.includes(word));
-      
-      if (matches && !uniqueTitles.has(item.title)) {
-        uniqueTitles.add(item.title);
-        return true;
-      }
-      return false;
-    });
-    
-    setFinaldata(filtered);
+    setFinaldata(filterItems(trendTitle));
     setQuery(trendTitle);
+    setShowSearch(false);
+  };
+
+  const loadNextBatch = () => {
+    setVisibleCount((count) => Math.min(count + NEWS_BATCH_SIZE, finaldata.length));
   };
 
   return selectedUrl ? (
@@ -147,124 +140,177 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
     <div className="search-page-container">
       {/* Layout principal */}
       <div className="main-layout">
-        {/* Columna izquierda */}
-        <div className="left-column">
-          {/* Pestañas */}
-          <div className="tabs-container">
-            <button 
-              className={`tab-btn ${!showAnalysis ? 'active' : ''}`}
-              onClick={() => setShowAnalysis(false)}
-            >
-              📰 Noticias
-            </button>
-            <button 
-              className={`tab-btn ${showAnalysis ? 'active' : ''}`}
-              onClick={() => setShowAnalysis(true)}
-            >
-              📊 Análisis
-            </button>
+        <header className="page-header">
+          <div className="header-content">
+            <img
+              className="logo-icon"
+              src={`${import.meta.env.BASE_URL}el-panorama.svg`}
+              alt=""
+              aria-hidden="true"
+            />
+            <h1>El Panorama</h1>
           </div>
 
-          {showAnalysis ? (
-            // Sección de Análisis
-            <AnalysisCard />
-          ) : (
-            // Sección de Noticias (original)
-            <>
-              {/* Card combinada: Panorama + Buscador horizontal */}
-          <div className="panorama-search-card">
-            {/* Header El Panorama */}
-            <div className="panorama-section">
-              <div className="header-content">
-                <span className="logo-icon">📰</span>
-                <header><h1>El Panorama</h1></header>
-              </div>
-            </div>
+          <nav className="tabs-container" aria-label="Secciones">
+            <button 
+              type="button"
+              className={`tab-btn ${!showAnalysis ? 'active' : ''}`}
+              aria-pressed={!showAnalysis}
+              onClick={() => {
+                setShowAnalysis(false);
+                setShowSearch(false);
+              }}
+            >
+              Noticias
+            </button>
+            <button 
+              type="button"
+              className={`tab-btn ${showAnalysis ? 'active' : ''}`}
+              aria-pressed={showAnalysis}
+              onClick={() => {
+                setShowAnalysis(true);
+                setShowSearch(false);
+              }}
+            >
+              Análisis
+            </button>
+          </nav>
 
-            {/* Buscador */}
-            <div className="search-section">
-              <h4 className="search-title">
-                <span>🔍</span> Buscar noticias
-              </h4>
-              <div className="search-group-horizontal">
+          <div className="header-search-container">
+            <button
+              type="button"
+              className="header-search-toggle"
+              aria-expanded={showSearch}
+              aria-controls="news-search-panel"
+              onClick={() => setShowSearch((isOpen) => !isOpen)}
+            >
+              <span aria-hidden="true">⌕</span>
+              <span>Buscar</span>
+            </button>
+            {showSearch && (
+              <form id="news-search-panel" className="header-search-panel" onSubmit={submitSearch}>
+                <label className="sr-only" htmlFor="news-search-input">Buscar noticias</label>
                 <input
-                  type="text"
+                  ref={searchInputRef}
+                  id="news-search-input"
                   className="search-input"
+                  type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      filterByQuery();
-                    }
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setShowSearch(false);
                   }}
-                  placeholder="Buscar noticias..."
+                  placeholder="Buscar noticias, medios o temas…"
                 />
-                <button className="search-btn" onClick={filterByQuery}>
-                  Buscar
+                <button className="search-btn" type="submit">Buscar</button>
+              </form>
+            )}
+          </div>
+        </header>
+
+        {showAnalysis ? (
+          <AnalysisCard />
+        ) : (
+          <>
+            <section className="trends-strip" aria-labelledby="trends-heading">
+              <div className="trends-strip-heading">
+                <h2 id="trends-heading">Temas en conversación</h2>
+                <span>Con noticias en varios medios</span>
+              </div>
+              <div className="trends-list">
+                {trends
+                  ?.filter((trend) => trend.news_count > 0)
+                  .slice(0, 8)
+                  .map((trend) => (
+                    <button
+                      key={trend.id}
+                      type="button"
+                      className="trend-item"
+                      aria-label={`${trend.title}, ${trend.news_count} noticias`}
+                      aria-pressed={query === trend.title}
+                      onClick={() => filterByTrend(trend.title)}
+                    >
+                      <span>{trend.title}</span>
+                      <span className="trend-count">{trend.news_count}</span>
+                    </button>
+                  ))}
+              </div>
+            </section>
+
+            <section className="resultados-card" aria-label="Últimas noticias">
+            {visibleItems.length === 0 ? (
+              <p className="news-empty">No se encontraron noticias para esta búsqueda.</p>
+            ) : (
+              <ul className="resultados-list">
+                {visibleItems.map((item, index) => {
+                  const imageUrl = typeof item.image === 'string' ? item.image : item.image?.url;
+                  const imageCredits = typeof item.image === 'object' && item.image ? item.image.credits : '';
+                  const subtitle = item.subtitle ?? item.subtitles;
+
+                  return (
+                    <li
+                      key={item.id ?? item.url ?? `${item.newspaper ?? 'medio'}-${index}`}
+                      className={`news-card ${index === 0 ? 'news-card-featured' : ''} ${imageUrl ? 'has-image' : ''}`}
+                    >
+                      {imageUrl && (
+                        <figure className="news-image-figure">
+                          <div className="news-image-wrap">
+                            <img
+                              className="news-image"
+                              src={imageUrl}
+                              alt=""
+                              loading={index === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                            />
+                          </div>
+                          {imageCredits && <figcaption className="news-image-credit">{imageCredits}</figcaption>}
+                        </figure>
+                      )}
+
+                      <div className="news-card-content">
+                        <div className="news-eyebrow">
+                          <span>{item.newspaper ?? 'Medio'}</span>
+                          <span>{formatRelativeTime(item.date ?? '')}</span>
+                        </div>
+                        <h2 className="news-title">{item.title}</h2>
+                        {subtitle && <p className="news-excerpt">{subtitle}</p>}
+
+                        {(item.tags ?? []).length > 0 && (
+                          <div className="tags-row">
+                            {(item.tags ?? []).slice(0, 3).map((tag, tagIndex) => (
+                              <span key={`${tag}-${tagIndex}`} className="tag-pill">{tag}</span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="news-card-footer">
+                          <span className="news-author">{item.author || 'Redacción'}</span>
+                          <button
+                            onClick={() => setSelectedUrl(item.url)}
+                            className="read-more-btn"
+                            disabled={!item.url}
+                          >
+                            Leer noticia <span aria-hidden="true">↗</span>
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {visibleCount < finaldata.length && (
+              <div className="news-pagination" ref={loadMoreRef}>
+                <span>Mostrando {visibleItems.length} de {finaldata.length} noticias</span>
+                <button className="load-more-btn" onClick={loadNextBatch}>
+                  Cargar más noticias
                 </button>
               </div>
-            </div>
-          </div>
-
-          {/* Resultados */}
-          <div className="resultados-card">            
-            <ul className="resultados-list">
-              {finaldata.map((item, index) => (
-                <li key={index} className="news-card">
-                  <h3 className="news-title">{item.title}</h3>
-                  
-                  <div className="tags-row">
-                    {item.tags.slice().map((tag, idx) => (
-                      <span key={idx} className="tag-pill">{tag}</span>
-                    ))}
-                  </div>
-                  
-                  <button
-                    onClick={() => setSelectedUrl(item.url)}
-                    className="read-more-btn"
-                  >
-                    Leer más
-                  </button>
-                  
-                  <div className="news-meta">
-                    <span>De <strong>{item.author}</strong> · {formatRelativeTime(item.date)}</span>
-                  </div>
-                  
-                  <div className="news-source">
-                    <strong>{item.newspaper}</strong>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-            </>
-          )}
-        </div>
-
-        {/* Sidebar derecha - Solo Trends */}
-        <aside className="right-sidebar">
-          {/* Trends */}
-          <div className="trends-card">
-            <h4 className="sidebar-title">
-              <span>🔥</span> Trends populares
-            </h4>
-            <div className="trends-list">
-              {trends
-                ?.filter((trend) => trend.news_count !== 0)
-                .slice(0, 20)
-                .map((trend) => (
-                  <div
-                    key={trend.id}
-                    className="trend-item"
-                    onClick={() => filterByTrend(trend.title)}
-                  >
-                    {trend.title}
-                  </div>
-              ))}
-            </div>
-          </div>
-        </aside>
+            )}
+            </section>
+          </>
+        )}
       </div>
     </div>
   );

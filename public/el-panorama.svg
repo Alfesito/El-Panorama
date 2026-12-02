@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>El Panorama</title>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="#17324D"/>
+  <circle cx="31" cy="15" r="4.5" fill="#77D8BD"/>
+  <path d="M9 27.5h30" stroke="#77D8BD" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M11 21.5h7M21 17.5h6M34 22h3" stroke="#F7FAFC" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M11 33.5h7M21 33.5h7M32 33.5h5M11 38.5h11M26 38.5h11" stroke="#F7FAFC" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

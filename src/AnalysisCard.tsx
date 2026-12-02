@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import './AnalysisCard.css';
 import analysisData from './config/json/analisis_historico.json';
-import newsData from './config/json/merged_json.json';
 
 type AnalysisItem = {
   tema: string;
@@ -105,30 +104,9 @@ export default function AnalysisCard() {
 
   return (
     <div className="analysis-list-container">
-      <h3 className="analysis-list-title">📊 Análisis disponibles</h3>
+      <h3 className="analysis-list-title">Análisis recientes</h3>
       <div className="analysis-items-list">
         {analysisItems.map((analysis, idx) => {
-          // Obtener imagen de la primera URL
-          const firstMediaKey = Object.keys(analysis.estadisticas?.distribucion_por_medio || {})[0];
-          const firstUrl = analysis.estadisticas?.distribucion_por_medio[firstMediaKey]?.urls?.[0] || '';
-          
-          // Función para obtener un título de noticia por periódico
-          const getNewspaperTitle = (newspaper: string) => {
-            const newsArray = (newsData as unknown) as Array<{ newspaper: string; title: string }>;
-            // Buscar por nombre exacto primero
-            let news = newsArray.find((n) => n.newspaper === newspaper);
-            // Si no encuentra, buscar parcialmente (caso insensitivo)
-            if (!news) {
-              news = newsArray.find((n) => n.newspaper.toLowerCase().includes(newspaper.toLowerCase()) || newspaper.toLowerCase().includes(n.newspaper.toLowerCase()));
-            }
-            // Si aún no encuentra, tomar el primero del periódico
-            if (!news) {
-              news = newsArray.find((n) => n.newspaper === newspaper) || newsArray[0];
-            }
-            return news?.title || newspaper;
-          };
-          
-          // Obtener títulos de todos los periódicos
           const newspaperTitles = analysis.lista_medios || [];
           
           return (
@@ -137,31 +115,24 @@ export default function AnalysisCard() {
               className="analysis-list-item"
               onClick={() => setSelectedAnalysis(analysis)}
             >
-              <div className="analysis-list-image">
-                {firstUrl ? (
-                  <img 
-                    src={`https://via.placeholder.com/60x80?text=${encodeURIComponent(firstMediaKey || 'News')}`}
-                    alt="news"
-                    className="analysis-list-img-thumbnail"
-                  />
-                ) : (
-                  <span className="analysis-list-image-placeholder">📰</span>
-                )}
+              <div className="analysis-list-image" aria-label={`${analysis.total_articulos} artículos analizados`}>
+                <span className="analysis-card-count">{analysis.total_articulos}</span>
+                <span className="analysis-card-count-label">artículos</span>
               </div>
               <div className="analysis-item-content">
                 <h4 className="analysis-item-title">{analysis.tema}</h4>
                 {newspaperTitles.length > 0 && (
-                  <div className="analysis-item-newspapers">
-                    {newspaperTitles.map((newspaper, nIdx) => (
-                      <div key={nIdx} className="analysis-newspaper-item">
-                        <span className="analysis-newspaper-name">{newspaper}</span>
-                        <p className="analysis-newspaper-headline">{getNewspaperTitle(newspaper)}</p>
-                      </div>
+                  <div className="analysis-source-list" aria-label="Medios incluidos">
+                    {newspaperTitles.slice(0, 6).map((newspaper) => (
+                      <span key={newspaper} className="analysis-source-tag">{newspaper}</span>
                     ))}
+                    {newspaperTitles.length > 6 && (
+                      <span className="analysis-source-tag analysis-source-more">+{newspaperTitles.length - 6}</span>
+                    )}
                   </div>
                 )}
                 <p className="analysis-item-meta">
-                  {analysis.total_articulos} artículos • {analysis.total_medios} medios
+                  {analysis.total_medios} medios
                 </p>
                 <p className="analysis-item-date">
                   {new Date(analysis.fecha_analisis).toLocaleDateString('es-ES', {
@@ -203,18 +174,18 @@ function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: 
         <div className="analysis-detail-section">
           <div className="analysis-metadata">
             <div className="analysis-meta-item">
-              <span className="analysis-meta-label">📅 Fecha de análisis:</span>
+              <span className="analysis-meta-label">Fecha de análisis:</span>
               <span>{new Date(analysis.fecha_analisis).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
             </div>
             {analysis.modelo_usado && (
               <div className="analysis-meta-item">
-                <span className="analysis-meta-label">🤖 Modelo:</span>
+                <span className="analysis-meta-label">Modelo:</span>
                 <span>{analysis.modelo_usado}</span>
               </div>
             )}
             {analysis.metodo && (
               <div className="analysis-meta-item">
-                <span className="analysis-meta-label">⚙️ Método:</span>
+                <span className="analysis-meta-label">Método:</span>
                 <span>{analysis.metodo}</span>
               </div>
             )}
@@ -223,7 +194,8 @@ function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: 
 
         {/* Resumen */}
         <div className="analysis-detail-section">
-          <h3>Resumen Objetivo</h3>
+          <h3>Síntesis de la cobertura</h3>
+          <p className="analysis-editorial-note">Síntesis automatizada a partir de las fuentes disponibles.</p>
           <p>{analysis.resumen_objetivo}</p>
         </div>
 
@@ -325,7 +297,7 @@ function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: 
                           className="analysis-bias-score-fill"
                           style={{
                             width: `${sesgo.score_sesgo_0_100}%`,
-                            background: sesgo.score_sesgo_0_100 > 60 ? '#ef5350' : sesgo.score_sesgo_0_100 > 40 ? '#ffa726' : '#81c784'
+                            background: '#1d765e'
                           }}
                         />
                       </div>
@@ -455,7 +427,7 @@ function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: 
                             className="analysis-bias-bar"
                             style={{ 
                               width: `${Math.min(bias.nivel_bias * 100, 100)}%`,
-                              background: bias.nivel_bias > 0.6 ? '#ef5350' : bias.nivel_bias > 0.4 ? '#ffa726' : '#81c784'
+                              background: '#1d765e'
                             }}
                           />
                         </div>
@@ -483,13 +455,13 @@ function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: 
             <div className="analysis-matrix-box">
               {analysis.matriz_comparativa.medio_mas_objetivo && (
                 <div className="analysis-matrix-item">
-                  <span className="analysis-matrix-label">✅ Más objetivo:</span>
+                  <span className="analysis-matrix-label">Menor puntuación de sesgo:</span>
                   <span className="analysis-matrix-value">{analysis.matriz_comparativa.medio_mas_objetivo}</span>
                 </div>
               )}
               {analysis.matriz_comparativa.medio_mas_sesgado && (
                 <div className="analysis-matrix-item">
-                  <span className="analysis-matrix-label">⚠️ Más sesgado:</span>
+                  <span className="analysis-matrix-label">Mayor puntuación de sesgo:</span>
                   <span className="analysis-matrix-value">{analysis.matriz_comparativa.medio_mas_sesgado}</span>
                 </div>
               )}
