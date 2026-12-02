@@ -81,7 +81,18 @@ function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsIt
 
 export default function SearchPage({ items, trends }: SearchPageProps) {
   const [query, setQuery] = useState('');
+  const [selectedNewspaper, setSelectedNewspaper] = useState<string | null>(null);
   const prioritizedItems = useMemo(() => prioritizeNewsByTopic(items, trends), [items, trends]);
+  const newspaperOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      const newspaper = item.newspaper?.trim();
+      if (newspaper) counts.set(newspaper, (counts.get(newspaper) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+  }, [items]);
   const [finaldata, setFinaldata] = useState<NewsItem[]>(prioritizedItems);
   const [visibleCount, setVisibleCount] = useState(NEWS_BATCH_SIZE);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
@@ -123,12 +134,13 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
     return () => observer.disconnect();
   }, [finaldata.length, visibleCount]);
 
-  const filterItems = (searchText: string): NewsItem[] => {
+  const filterItems = (searchText: string, newspaper = selectedNewspaper): NewsItem[] => {
     const searchWords = searchText.trim().split(/\s+/).map(normalizeText).filter(Boolean);
-    if (searchWords.length === 0) return prioritizeNewsByTopic(items, trends);
-
     const uniqueTitles = new Set<string>();
     const matches = items.filter((item) => {
+      if (newspaper && item.newspaper?.trim() !== newspaper) return false;
+      if (searchWords.length === 0) return true;
+
       const itemText = normalizeText([
         item.title,
         item.subtitle ?? item.subtitles ?? '',
@@ -195,6 +207,11 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
     setFinaldata(filterItems(trendTitle));
     setQuery(trendTitle);
     setShowSearch(false);
+  };
+
+  const filterByNewspaper = (newspaper: string | null) => {
+    setSelectedNewspaper(newspaper);
+    setFinaldata(filterItems(query, newspaper));
   };
 
   const loadNextBatch = () => {
@@ -278,6 +295,36 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
           <AnalysisCard />
         ) : (
           <>
+            <section className="media-strip" aria-labelledby="media-heading">
+              <div className="media-strip-heading">
+                <h2 id="media-heading">Periódicos</h2>
+                <span>Filtra por medio</span>
+              </div>
+              <div className="media-list">
+                <button
+                  type="button"
+                  className="media-item"
+                  aria-pressed={selectedNewspaper === null}
+                  onClick={() => filterByNewspaper(null)}
+                >
+                  <span>Todos</span>
+                  <span className="media-count">{items.length}</span>
+                </button>
+                {newspaperOptions.map(({ name, count }) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className="media-item"
+                    aria-pressed={selectedNewspaper === name}
+                    onClick={() => filterByNewspaper(selectedNewspaper === name ? null : name)}
+                  >
+                    <span>{name}</span>
+                    <span className="media-count">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
             <section className="trends-strip" aria-labelledby="trends-heading">
               <div className="trends-strip-heading">
                 <h2 id="trends-heading">Temas en conversación</h2>
