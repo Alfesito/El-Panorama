@@ -6,7 +6,7 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 
 - **Cabecera:** fondo claro, marca visible y navegación breve. Coloca la búsqueda como acción en la parte superior derecha; al activarla, muestra un campo compacto en vez de reservarle una tarjeta permanente.
 - **Temas y filtros:** presenta categorías en una franja horizontal, con un encabezado editorial breve y etiquetas o pastillas de borde fino. En móvil pueden desplazarse horizontalmente sin comprimir el texto.
-- **Noticia destacada:** usa una tarjeta amplia con una imagen editorial cuando exista, titular de alto contraste, resumen breve, medio, fecha y enlace a la fuente.
+- **Noticia destacada:** usa una tarjeta compacta con imagen editorial cuando exista, titular de alto contraste, resumen breve, medio, fecha y enlace a la fuente. Debe distinguirse por jerarquía, sin dominar la primera pantalla.
 - **Titulares recientes:** ordena las noticias secundarias en una lista o columnas compactas. Mantén titular, resumen breve, autor/fecha y medio claramente diferenciados.
 - **Módulos de apoyo:** reserva áreas secundarias para tendencias o cobertura relacionada. Titula cada módulo y separa sus elementos con reglas finas o espacio, sin recargar la página.
 
@@ -27,10 +27,10 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 
 ## Imágenes y fuentes
 
-- Muestra imágenes editoriales procedentes de los datos propios y respeta sus créditos.
+- Muestra imágenes editoriales procedentes de los datos propios. Conserva sus créditos en los datos, pero no los muestres como pies visibles bajo las fotografías de las tarjetas.
 - Si una imagen falta o falla, conserva una tarjeta equilibrada que funcione solo con texto.
 - Mantén el nombre del periódico, la fecha y el enlace a la noticia fáciles de localizar.
-- Limita los pies de imagen y créditos a dos líneas como máximo; usa truncado visual sin ocultar el crédito completo para tecnologías de asistencia.
+- No añadas pies visibles bajo las fotografías de las noticias.
 - Recorta las imágenes de forma consistente y usa carga diferida para las que quedan fuera de la primera pantalla.
 
 ## Adaptación a El Panorama

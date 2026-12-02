@@ -312,7 +312,6 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
               <ul className="resultados-list">
                 {visibleItems.map((item, index) => {
                   const imageUrl = typeof item.image === 'string' ? item.image : item.image?.url;
-                  const imageCredits = typeof item.image === 'object' && item.image ? item.image.credits : '';
                   const subtitle = item.subtitle ?? item.subtitles;
 
                   return (
@@ -331,7 +330,6 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
                               decoding="async"
                             />
                           </div>
-                          {imageCredits && <figcaption className="news-image-credit">{imageCredits}</figcaption>}
                         </figure>
                       )}
 

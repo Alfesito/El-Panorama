@@ -24,7 +24,7 @@ Consulta [`formato-editorial.md`](formato-editorial.md) para aplicar la direcci�
 - Usa layouts fluidos, `minmax`, `flex-wrap`, `clamp` y límites de ancho cuando simplifiquen la adaptación. Evita anchos rígidos que causen scroll horizontal.
 - En móvil, prioriza contenido y controles principales, permite que la búsqueda y los botones se acomoden, y evita columnas demasiado estrechas. En pantallas grandes, limita la longitud de línea y aprovecha el espacio con una jerarquía clara.
 - Comprueba que noticias, tendencias, análisis, navegación, mensajes de error y estados vacíos se adapten; no revises solo la portada.
-- En tarjetas y pies de imagen, limita el texto auxiliar a dos líneas visibles cuando sea contenido secundario; conserva el texto íntegro en el DOM y para lectores de pantalla.
+- En tarjetas, limita los textos auxiliares a dos líneas visibles cuando sean secundarios. No añadas pies visibles bajo las fotografías de las noticias; conserva sus créditos en los datos.
 - Evita breakpoints que reintroduzcan columnas vacías, anchos mínimos rígidos o estilos globales de plantilla que desplacen el contenido. Revisa también reglas antiguas de pantallas grandes.
 - Respeta `prefers-reduced-motion` y no dependas de hover para revelar funciones esenciales.
 
@@ -47,7 +47,7 @@ Consulta [`formato-editorial.md`](formato-editorial.md) para aplicar la direcci�
 
 ## Imágenes, gráficos e iconos
 
-- Usa imágenes editoriales solo cuando estén presentes en los datos y aporta texto alternativo útil. Respeta créditos cuando los datos los incluyan; no inventes una imagen o atribución.
+- Usa imágenes editoriales solo cuando estén presentes en los datos y aporta texto alternativo útil. Conserva sus créditos en los datos, pero no los muestres como pies en tarjetas; no inventes una imagen o atribución.
 - Define un tratamiento consistente para proporción, recorte, carga y ausencia de imagen. El diseño debe seguir funcionando si la imagen falla.
 - Para visualizaciones, etiqueta unidades, escalas, categorías y contexto. Incluye una explicación textual o tabla cuando el gráfico sea necesario para comprender datos.
 - Usa gráficos proporcionales y neutrales: no manipules escalas para dramatizar diferencias y no presentes métricas de IA como mediciones científicas.
