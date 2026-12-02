@@ -5,7 +5,7 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 ## Estructura de portada
 
 - **Cabecera:** fondo claro, marca visible y navegación breve. Coloca la búsqueda como acción en la parte superior derecha; al activarla, muestra un campo compacto en vez de reservarle una tarjeta permanente.
-- **Medios y temas:** coloca primero una franja compacta de periódicos filtrables y después los temas en conversación. Usa pastillas de borde fino, recuentos discretos y desplazamiento horizontal en móvil.
+- **Medios y temas:** coloca primero una franja compacta de periódicos filtrables y después los temas en conversación. La primera etiqueta de temas será «Todas» para restablecer el filtro. Usa pastillas de borde fino, recuentos discretos y desplazamiento horizontal en móvil.
 - **Noticia destacada:** usa una tarjeta compacta con imagen editorial cuando exista, titular de alto contraste, resumen breve, medio, fecha y enlace a la fuente. Debe distinguirse por jerarquía, sin dominar la primera pantalla.
 - **Titulares recientes:** ordena las noticias secundarias en una lista o columnas compactas. Mantén titular, resumen breve, autor/fecha y medio claramente diferenciados.
 - **Módulos de apoyo:** reserva áreas secundarias para tendencias o cobertura relacionada. Titula cada módulo y separa sus elementos con reglas finas o espacio, sin recargar la página.

@@ -209,6 +209,12 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
     setShowSearch(false);
   };
 
+  const filterAllTopics = () => {
+    setQuery('');
+    setFinaldata(filterItems('', selectedNewspaper));
+    setShowSearch(false);
+  };
+
   const filterByNewspaper = (newspaper: string | null) => {
     setSelectedNewspaper(newspaper);
     setFinaldata(filterItems(query, newspaper));
@@ -331,6 +337,14 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
                 <span>Con noticias en varios medios</span>
               </div>
               <div className="trends-list">
+                <button
+                  type="button"
+                  className="trend-item trend-item-all"
+                  aria-pressed={query === ''}
+                  onClick={filterAllTopics}
+                >
+                  <span>Todas</span>
+                </button>
                 {trends
                   ?.filter((trend) => trend.news_count > 0)
                   .slice()
