@@ -9,7 +9,8 @@ type SearchPageProps = {
   trends?: TrendsItem[];
 };
 
-const NEWS_BATCH_SIZE = 20;
+const INITIAL_NEWS_COUNT = 20;
+const NEWS_BATCH_SIZE = 10;
 
 const normalizeText = (text: string): string => text
   .toLowerCase()
@@ -94,11 +95,10 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
   }, [items]);
   const [finaldata, setFinaldata] = useState<NewsItem[]>(prioritizedItems);
-  const [visibleCount, setVisibleCount] = useState(NEWS_BATCH_SIZE);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_NEWS_COUNT);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
-  const loadMoreRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const visibleItems = finaldata.slice(0, visibleCount);
@@ -108,31 +108,12 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
   }, [prioritizedItems]);
 
   useEffect(() => {
-    setVisibleCount(Math.min(NEWS_BATCH_SIZE, finaldata.length));
+    setVisibleCount(Math.min(INITIAL_NEWS_COUNT, finaldata.length));
   }, [finaldata]);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
   }, [showSearch]);
-
-  useEffect(() => {
-    const sentinel = loadMoreRef.current;
-    if (!sentinel || visibleCount >= finaldata.length || !('IntersectionObserver' in window)) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisibleCount((count) => Math.min(count + NEWS_BATCH_SIZE, finaldata.length));
-        }
-      },
-      { rootMargin: '500px 0px' }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [finaldata.length, visibleCount]);
 
   const filterItems = (searchText: string, newspaper = selectedNewspaper): NewsItem[] => {
     const searchWords = searchText.trim().split(/\s+/).map(normalizeText).filter(Boolean);
@@ -420,10 +401,10 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
             )}
 
             {visibleCount < finaldata.length && (
-              <div className="news-pagination" ref={loadMoreRef}>
+              <div className="news-pagination">
                 <span>Mostrando {visibleItems.length} de {finaldata.length} noticias</span>
-                <button className="load-more-btn" onClick={loadNextBatch}>
-                  Cargar más noticias
+                <button type="button" className="load-more-btn" onClick={loadNextBatch}>
+                  Ver más noticias
                 </button>
               </div>
             )}
