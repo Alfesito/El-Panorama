@@ -349,7 +349,7 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
                   ?.filter((trend) => trend.news_count > 0)
                   .slice()
                   .sort((a, b) => b.news_count - a.news_count)
-                  .slice(0, 8)
+                  .slice(0, 10)
                   .map((trend) => (
                     <button
                       key={trend.id}

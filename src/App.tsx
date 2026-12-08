@@ -52,13 +52,41 @@ function isNewsItem(value: unknown): value is NewsItem {
   );
 }
 
-function isTrendsItem(value: unknown): value is TrendsItem {
+function isTagCounts(value: unknown): value is {
+  title: number;
+  subtitle: number;
+  total: number;
+} {
   return (
     isRecord(value) &&
-    (typeof value.id === 'number' || typeof value.id === 'string') &&
-    typeof value.title === 'string' &&
-    typeof value.news_count === 'number'
+    typeof value.title === 'number' &&
+    typeof value.subtitle === 'number' &&
+    typeof value.total === 'number'
   );
+}
+
+function transformTagDictionary(payload: unknown): TrendsItem[] {
+  if (!isRecord(payload)) {
+    throw new TypeError('Formato de tendencias no válido');
+  }
+
+  return Object.entries(payload)
+    .flatMap(([title, value]) =>
+      title.trim().length > 0 && isTagCounts(value)
+        ? [{
+            id: title,
+            title,
+            news_count: value.total,
+            title_count: value.title,
+            subtitle_count: value.subtitle,
+          }]
+        : []
+    )
+    .sort((a, b) =>
+      b.news_count - a.news_count ||
+      a.title.localeCompare(b.title, 'es')
+    )
+    .slice(0, 10);
 }
 
 function getErrorMessage(error: unknown): string {
@@ -106,14 +134,8 @@ function App() {
         }
 
         const payload: unknown = await response.json();
-        if (!isRecord(payload)) {
-          throw new TypeError('Formato de tendencias no válido');
-        }
-        const trends = payload.trends ?? [];
-        if (!Array.isArray(trends) || !trends.every(isTrendsItem)) {
-          throw new TypeError('Formato de tendencias no válido');
-        }
-        setTrendsState({ trends, summary: payload.summary });
+        const trends = transformTagDictionary(payload);
+        setTrendsState({ trends });
       } catch (error: unknown) {
         const message = getErrorMessage(error);
         setTrendsState({ e: { description: message } });

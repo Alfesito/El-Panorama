@@ -16,4 +16,6 @@ export type TrendsItem = {
   id: number | string;
   title: string;
   news_count: number;
+  title_count?: number;
+  subtitle_count?: number;
 };
