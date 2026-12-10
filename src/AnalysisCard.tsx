@@ -1,596 +1,326 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import CONFIG from './config/config';
 import './AnalysisCard.css';
-import analysisData from './config/json/analisis_historico.json';
 
-type AnalysisItem = {
+const SECTION_KEYS = [
+  'contexto',
+  'desarrollo',
+  'cronologia',
+  'situacion_actual',
+  'perspectivas_informativas',
+  'cuestiones_pendientes',
+] as const;
+
+type AnalysisSectionKey = (typeof SECTION_KEYS)[number];
+
+const SECTION_LABELS: Record<AnalysisSectionKey, string> = {
+  contexto: 'Contexto',
+  desarrollo: 'Desarrollo',
+  cronologia: 'Cronología',
+  situacion_actual: 'Situación actual',
+  perspectivas_informativas: 'Perspectivas informativas',
+  cuestiones_pendientes: 'Cuestiones pendientes',
+};
+
+type AnalysisDocument = {
   tema: string;
   fecha_analisis: string;
-  total_articulos: number;
-  resumen_objetivo: string;
-  lista_medios: string[];
-  total_medios: number;
-  noticias_analizadas: number;
-  puntos_comunes: string[];
-  analisis_5w1h?: {
-    que?: string;
-    quien?: string;
-    cuando?: string;
-    donde?: string;
-    por_que?: string;
-    como?: string;
-  };
-  divergencias_principales?: Array<{
-    aspecto: string;
-    diferencia: string;
-    perspectivas_medios?: Record<string, string>;
-    impacto_percepcion?: string;
+  secciones: Record<AnalysisSectionKey, string>;
+  medios: Record<string, {
+    articulos: number;
+    urls: string[];
   }>;
-  cobertura_por_medio?: Record<string, {
-    enfoque_principal?: string;
-    tono?: string;
-    elementos_destacados?: string[];
-  }>;
-  analisis_sentimiento?: {
-    tono_general?: string;
-    nivel_sensacionalismo_promedio?: number;
-    descripcion?: string;
-  };
-  analisis_detallado_sesgo?: Record<string, {
-    score_sesgo_0_100?: number;
-    clasificacion?: string;
-    lenguaje?: {
-      nivel_emotividad_0_100?: number;
-      palabras_cargadas?: string[];
-      intensificadores?: string[];
-      adjetivos_tendenciosos?: string[];
-      uso_voz_pasiva_para_esconder_responsabilidad?: boolean;
-    };
-    atribucion_fuentes?: {
-      citas_directas?: number;
-      citas_indirectas?: number;
-      afirmaciones_sin_fuente?: number;
-      score_calidad_fuentes_0_100?: number;
-      tipos_fuentes_usadas?: string[];
-    };
-  }>;
-  sesgo_detectado?: Record<string, {
-    orientacion_detectada?: string;
-    nivel_bias?: number;
-    indicadores?: string[];
-  }>;
-  palabras_mas_frecuentes_por_medio?: Record<string, {
-    positivas?: string[];
-    negativas?: string[];
-    neutras?: string[];
-  }>;
-  omisiones_importantes?: Array<{
-    medio: string;
-    informacion_omitida: string;
-  }>;
-  omisiones_relevantes?: Array<{
-    medio: string;
-    informacion_omitida: string;
-  }>;
-  matriz_comparativa?: {
-    medio_mas_objetivo?: string;
-    score_mas_objetivo?: number;
-    medio_mas_sesgado?: string;
-    score_mas_sesgado?: number;
-    consensus_nivel?: string;
-  };
-  recomendacion_para_lector?: string;
-  modelo_usado?: string;
-  metodo?: string;
-  distribucion_articulos_por_medio?: Record<string, number>;
-  estadisticas?: {
-    distribucion_por_medio: Record<string, {
-      num_articulos: number;
-      porcentaje_cobertura: number;
-      urls?: string[];
-    }>;
+  estadisticas: {
+    total_articulos: number;
+    total_medios: number;
   };
 };
 
-export default function AnalysisCard() {
-  const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisItem | null>(null);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
-  if (selectedAnalysis) {
-    return (
-      <AnalysisDetail analysis={selectedAnalysis} onBack={() => setSelectedAnalysis(null)} />
-    );
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+function isAnalysisDocument(value: unknown): value is AnalysisDocument {
+  if (!isRecord(value)) {
+    return false;
   }
 
-  const analysisItems = (analysisData as unknown) as AnalysisItem[];
+  const sections = value.secciones;
+  const media = value.medios;
+  const statistics = value.estadisticas;
+  if (!isRecord(sections) || !isRecord(media) || !isRecord(statistics)) {
+    return false;
+  }
+
+  const parsedDate = typeof value.fecha_analisis === 'string'
+    ? new Date(value.fecha_analisis).getTime()
+    : Number.NaN;
+
+  return typeof value.tema === 'string'
+    && value.tema.length > 0
+    && Number.isFinite(parsedDate)
+    && SECTION_KEYS.every((key) => typeof sections[key] === 'string')
+    && Object.values(media).every((medium) => (
+      isRecord(medium)
+      && isNonNegativeInteger(medium.articulos)
+      && Array.isArray(medium.urls)
+      && medium.urls.every((url) => typeof url === 'string')
+    ))
+    && isNonNegativeInteger(statistics.total_articulos)
+    && isNonNegativeInteger(statistics.total_medios);
+}
+
+function parseAnalysisDocuments(value: unknown): AnalysisDocument[] {
+  if (!Array.isArray(value) || !value.every(isAnalysisDocument)) {
+    throw new Error('La respuesta recibida no tiene el formato de análisis esperado.');
+  }
+
+  return value;
+}
+
+function formatAnalysisDate(date: string): string {
+  return new Date(date).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function safeExternalUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function SectionText({ text }: { text: string }) {
+  const paragraphs = text.split(/\n\s*\n/).map((paragraph) => (
+    paragraph.split('\n').map((line) => line.trim()).filter(Boolean)
+  )).filter((lines) => lines.length > 0);
 
   return (
-    <div className="analysis-list-container">
-      <h3 className="analysis-list-title">Análisis recientes</h3>
-      <div className="analysis-items-list">
-        {analysisItems.map((analysis, idx) => {
-          const newspaperTitles = analysis.lista_medios || [];
-          
+    <div className="analysis-section-copy">
+      {paragraphs.map((lines, index) => {
+        if (lines.every((line) => line.startsWith('- '))) {
           return (
-            <button
-              key={idx}
-              className="analysis-list-item"
-              onClick={() => setSelectedAnalysis(analysis)}
-            >
-              <div className="analysis-list-image" aria-label={`${analysis.total_articulos} artículos analizados`}>
-                <span className="analysis-card-count">{analysis.total_articulos}</span>
-                <span className="analysis-card-count-label">artículos</span>
-              </div>
-              <div className="analysis-item-content">
-                <h4 className="analysis-item-title">{analysis.tema}</h4>
-                {newspaperTitles.length > 0 && (
-                  <div className="analysis-source-list" aria-label="Medios incluidos">
-                    {newspaperTitles.slice(0, 6).map((newspaper) => (
-                      <span key={newspaper} className="analysis-source-tag">{newspaper}</span>
-                    ))}
-                    {newspaperTitles.length > 6 && (
-                      <span className="analysis-source-tag analysis-source-more">+{newspaperTitles.length - 6}</span>
-                    )}
-                  </div>
-                )}
-                <p className="analysis-item-meta">
-                  {analysis.total_medios} medios
-                </p>
-                <p className="analysis-item-date">
-                  {new Date(analysis.fecha_analisis).toLocaleDateString('es-ES', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </p>
-              </div>
-              <span className="analysis-item-arrow">→</span>
-            </button>
+            <ul key={index}>
+              {lines.map((line, lineIndex) => (
+                <li key={`${lineIndex}-${line}`}>{line.slice(2)}</li>
+              ))}
+            </ul>
           );
-        })}
-      </div>
+        }
+
+        return <p key={index}>{lines.join(' ')}</p>;
+      })}
     </div>
   );
 }
 
-function AnalysisDetail({ analysis, onBack }: { analysis: AnalysisItem; onBack: () => void }) {
-  const topMediaByVolume = Object.entries(analysis.estadisticas?.distribucion_por_medio || {})
-    .sort(([, a], [, b]) => (b.num_articulos || 0) - (a.num_articulos || 0))
-    .slice(0, 6);
+export default function AnalysisCard() {
+  const [analyses, setAnalyses] = useState<AnalysisDocument[]>([]);
+  const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisDocument | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadAnalyses() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch(CONFIG.analysis_url, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`No se pudieron cargar los análisis (HTTP ${response.status}).`);
+        }
+
+        const payload: unknown = await response.json();
+        setAnalyses(parseAnalysisDocuments(payload));
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          setError(loadError instanceof Error
+            ? loadError.message
+            : 'No se pudieron cargar los análisis.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadAnalyses();
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  if (selectedAnalysis) {
+    return (
+      <AnalysisDetail
+        analysis={selectedAnalysis}
+        onBack={() => setSelectedAnalysis(null)}
+      />
+    );
+  }
+
+  if (loading) {
+    return <p className="analysis-status" role="status">Cargando análisis…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="analysis-status analysis-status--error" role="alert">
+        <p>{error}</p>
+        <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+          Volver a intentar
+        </button>
+      </div>
+    );
+  }
+
+  if (analyses.length === 0) {
+    return <p className="analysis-status">Todavía no hay análisis disponibles.</p>;
+  }
 
   return (
-    <div className="analysis-detail-container">
-      {/* Header */}
-      <div className="analysis-detail-header">
-        <button className="back-btn" onClick={onBack}>
-          ← Volver
-        </button>
-        <h2 className="analysis-detail-title">{analysis.tema}</h2>
-      </div>
+    <section className="analysis-list-container" aria-labelledby="analysis-list-title">
+      <header className="analysis-list-heading">
+        <p className="analysis-eyebrow">Lectura de la actualidad</p>
+        <h2 id="analysis-list-title">Análisis de cobertura</h2>
+        <p>Contexto, evolución y perspectivas de los temas en conversación.</p>
+      </header>
+      <div className="analysis-items-list">
+        {analyses.map((analysis) => {
+          const mediaNames = Object.keys(analysis.medios);
 
-      {/* Contenido */}
-      <div className="analysis-detail-content">
-        {/* Fecha y metadatos */}
-        <div className="analysis-detail-section">
-          <div className="analysis-metadata">
-            <div className="analysis-meta-item">
-              <span className="analysis-meta-label">Fecha de análisis:</span>
-              <span>{new Date(analysis.fecha_analisis).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-            </div>
-            {analysis.modelo_usado && (
-              <div className="analysis-meta-item">
-                <span className="analysis-meta-label">Modelo:</span>
-                <span>{analysis.modelo_usado}</span>
-              </div>
-            )}
-            {analysis.metodo && (
-              <div className="analysis-meta-item">
-                <span className="analysis-meta-label">Método:</span>
-                <span>{analysis.metodo}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Resumen */}
-        <div className="analysis-detail-section">
-          <h3>Síntesis de la cobertura</h3>
-          <p className="analysis-editorial-note">Síntesis automatizada a partir de las fuentes disponibles.</p>
-          <p>{analysis.resumen_objetivo}</p>
-        </div>
-
-        {/* Análisis 5W1H */}
-        {analysis.analisis_5w1h && (
-          <div className="analysis-detail-section">
-            <h3>Análisis 5W+1H</h3>
-            <div className="analysis-5w1h-grid">
-              {analysis.analisis_5w1h.que && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿QUÉ?</span>
-                  <p>{analysis.analisis_5w1h.que}</p>
-                </div>
-              )}
-              {analysis.analisis_5w1h.quien && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿QUIÉN?</span>
-                  <p>{analysis.analisis_5w1h.quien}</p>
-                </div>
-              )}
-              {analysis.analisis_5w1h.cuando && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿CUÁNDO?</span>
-                  <p>{analysis.analisis_5w1h.cuando}</p>
-                </div>
-              )}
-              {analysis.analisis_5w1h.donde && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿DÓNDE?</span>
-                  <p>{analysis.analisis_5w1h.donde}</p>
-                </div>
-              )}
-              {analysis.analisis_5w1h.por_que && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿POR QUÉ?</span>
-                  <p>{analysis.analisis_5w1h.por_que}</p>
-                </div>
-              )}
-              {analysis.analisis_5w1h.como && (
-                <div className="analysis-5w1h-item">
-                  <span className="analysis-5w1h-label">¿CÓMO?</span>
-                  <p>{analysis.analisis_5w1h.como}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Puntos comunes */}
-        <div className="analysis-detail-section">
-          <h3>Puntos Clave</h3>
-          <ul className="analysis-detail-list">
-            {analysis.puntos_comunes.map((punto, idx) => (
-              <li key={idx}>{punto}</li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Análisis de sentimiento */}
-        {analysis.analisis_sentimiento && (
-          <div className="analysis-detail-section">
-            <h3>Análisis de Sentimiento</h3>
-            <div className="analysis-sentiment-box">
-              <div className="analysis-sentiment-item">
-                <span className="analysis-sentiment-label">Tono general:</span>
-                <span className="analysis-sentiment-value">{analysis.analisis_sentimiento.tono_general}</span>
-              </div>
-              {analysis.analisis_sentimiento.nivel_sensacionalismo_promedio !== undefined && (
-                <div className="analysis-sentiment-item">
-                  <span className="analysis-sentiment-label">Sensacionalismo:</span>
-                  <div className="analysis-sentiment-bar">
-                    <div
-                      className="analysis-sentiment-bar-fill"
-                      style={{ width: `${(analysis.analisis_sentimiento.nivel_sensacionalismo_promedio || 0) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-              {analysis.analisis_sentimiento.descripcion && (
-                <p className="analysis-sentiment-description">{analysis.analisis_sentimiento.descripcion}</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Análisis detallado de sesgo */}
-        {analysis.analisis_detallado_sesgo && Object.keys(analysis.analisis_detallado_sesgo).length > 0 && (
-          <div className="analysis-detail-section">
-            <h3>Análisis Detallado de Sesgo</h3>
-            <div className="analysis-detailed-bias-grid">
-              {Object.entries(analysis.analisis_detallado_sesgo).map(([medio, sesgo]) => (
-                <div key={medio} className="analysis-detailed-bias-item">
-                  <h4>{medio}</h4>
-                  {sesgo.score_sesgo_0_100 !== undefined && (
-                    <div className="analysis-bias-score">
-                      <span className="analysis-bias-score-label">Score de sesgo:</span>
-                      <div className="analysis-bias-score-bar">
-                        <div
-                          className="analysis-bias-score-fill"
-                          style={{
-                            width: `${sesgo.score_sesgo_0_100}%`,
-                            background: '#1d765e'
-                          }}
-                        />
-                      </div>
-                      <span className="analysis-bias-score-value">{sesgo.score_sesgo_0_100}%</span>
-                    </div>
-                  )}
-                  {sesgo.clasificacion && (
-                    <p className="analysis-bias-classification">{sesgo.clasificacion}</p>
-                  )}
-                  {sesgo.lenguaje && (
-                    <div className="analysis-bias-language">
-                      {sesgo.lenguaje.nivel_emotividad_0_100 !== undefined && (
-                        <p><strong>Emotividad:</strong> {sesgo.lenguaje.nivel_emotividad_0_100}%</p>
-                      )}
-                      {sesgo.lenguaje.palabras_cargadas && sesgo.lenguaje.palabras_cargadas.length > 0 && (
-                        <p><strong>Palabras cargadas:</strong> {sesgo.lenguaje.palabras_cargadas.join(', ')}</p>
-                      )}
-                    </div>
-                  )}
-                  {sesgo.atribucion_fuentes && (
-                    <div className="analysis-bias-sources">
-                      <p><strong>Citas directas:</strong> {sesgo.atribucion_fuentes.citas_directas}</p>
-                      <p><strong>Citas indirectas:</strong> {sesgo.atribucion_fuentes.citas_indirectas}</p>
-                      {sesgo.atribucion_fuentes.score_calidad_fuentes_0_100 !== undefined && (
-                        <p><strong>Calidad de fuentes:</strong> {sesgo.atribucion_fuentes.score_calidad_fuentes_0_100}%</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Distribución de medios */}
-        <div className="analysis-detail-section">
-          <h3>Cobertura por Medio</h3>
-          <div className="analysis-detail-media">
-            {topMediaByVolume.map(([medio, data]) => (
-              <div key={medio} className="analysis-media-item">
-                <div className="analysis-media-header">
-                  <span className="analysis-media-name">{medio}</span>
-                  <span className="analysis-media-badge">{data.num_articulos}</span>
-                </div>
-                <div className="analysis-media-bar-container">
-                  <div 
-                    className="analysis-media-bar"
-                    style={{ width: `${data.porcentaje_cobertura}%` }}
-                  />
-                </div>
-                <span className="analysis-media-percent">{data.porcentaje_cobertura.toFixed(1)}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* URLs de artículos */}
-        {analysis.estadisticas?.distribucion_por_medio && (
-          <div className="analysis-detail-section">
-            <h3>Artículos Analizados</h3>
-            <div className="analysis-articles-urls">
-              {Object.entries(analysis.estadisticas.distribucion_por_medio).map(([medio, data]) => (
-                data.urls && data.urls.length > 0 && (
-                  <div key={medio} className="analysis-medium-articles">
-                    <h4>{medio} ({data.urls.length})</h4>
-                    <ul className="analysis-urls-list">
-                      {data.urls.slice(0, 3).map((url, idx) => (
-                        <li key={idx}>
-                          <a href={url} target="_blank" rel="noopener noreferrer" className="analysis-url-link">
-                            {url.substring(0, 60)}...
-                          </a>
-                        </li>
-                      ))}
-                      {data.urls.length > 3 && (
-                        <li className="analysis-urls-more">+{data.urls.length - 3} más</li>
-                      )}
-                    </ul>
-                  </div>
-                )
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Cobertura detallada por medio */}
-        {analysis.cobertura_por_medio && Object.keys(analysis.cobertura_por_medio).length > 0 && (
-          <div className="analysis-detail-section">
-            <h3>Enfoque por Medio</h3>
-            <div className="analysis-media-coverage">
-              {Object.entries(analysis.cobertura_por_medio).map(([medio, coverage]) => (
-                <div key={medio} className="analysis-media-coverage-item">
-                  <h4>{medio}</h4>
-                  <div className="analysis-coverage-detail">
-                    {coverage.enfoque_principal && (
-                      <p><strong>Enfoque:</strong> {coverage.enfoque_principal}</p>
-                    )}
-                    {coverage.tono && (
-                      <p><strong>Tono:</strong> <span className={`analysis-tone-badge ${coverage.tono}`}>{coverage.tono}</span></p>
-                    )}
-                    {coverage.elementos_destacados && coverage.elementos_destacados.length > 0 && (
-                      <p><strong>Elementos destacados:</strong> {coverage.elementos_destacados.join(', ')}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Sesgo detectado */}
-        {analysis.sesgo_detectado && Object.keys(analysis.sesgo_detectado).length > 0 && (
-          <div className="analysis-detail-section">
-            <h3>Sesgo Detectado</h3>
-            <div className="analysis-bias-grid">
-              {Object.entries(analysis.sesgo_detectado).map(([medio, bias]) => (
-                <div key={medio} className="analysis-bias-item">
-                  <h4>{medio}</h4>
-                  <div className="analysis-bias-detail">
-                    {bias.orientacion_detectada && (
-                      <p><strong>Orientación:</strong> {bias.orientacion_detectada}</p>
-                    )}
-                    {bias.nivel_bias !== undefined && (
-                      <div className="analysis-bias-level">
-                        <span className="analysis-bias-label">Nivel de sesgo:</span>
-                        <div className="analysis-bias-bar-container">
-                          <div
-                            className="analysis-bias-bar"
-                            style={{ 
-                              width: `${Math.min(bias.nivel_bias * 100, 100)}%`,
-                              background: '#1d765e'
-                            }}
-                          />
-                        </div>
-                        <span className="analysis-bias-value">{(bias.nivel_bias * 100).toFixed(0)}%</span>
-                      </div>
-                    )}
-                    {bias.indicadores && bias.indicadores.length > 0 && (
-                      <ul className="analysis-bias-indicators">
-                        {bias.indicadores.map((ind, i) => (
-                          <li key={i}>{ind}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Matriz comparativa */}
-        {analysis.matriz_comparativa && (
-          <div className="analysis-detail-section">
-            <h3>Matriz Comparativa de Sesgo</h3>
-            <div className="analysis-matrix-box">
-              {analysis.matriz_comparativa.medio_mas_objetivo && (
-                <div className="analysis-matrix-item">
-                  <span className="analysis-matrix-label">Menor puntuación de sesgo:</span>
-                  <span className="analysis-matrix-value">{analysis.matriz_comparativa.medio_mas_objetivo}</span>
-                </div>
-              )}
-              {analysis.matriz_comparativa.medio_mas_sesgado && (
-                <div className="analysis-matrix-item">
-                  <span className="analysis-matrix-label">Mayor puntuación de sesgo:</span>
-                  <span className="analysis-matrix-value">{analysis.matriz_comparativa.medio_mas_sesgado}</span>
-                </div>
-              )}
-              {analysis.matriz_comparativa.consensus_nivel && (
-                <div className="analysis-matrix-item">
-                  <span className="analysis-matrix-label">📊 Consenso:</span>
-                  <span className="analysis-matrix-value">{analysis.matriz_comparativa.consensus_nivel}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Divergencias principales */}
-        {analysis.divergencias_principales && analysis.divergencias_principales.length > 0 && (
-          <div className="analysis-detail-section">
-            <h3>Divergencias Principales</h3>
-            <div className="analysis-divergences">
-              {analysis.divergencias_principales.map((div, idx) => (
-                <div key={idx} className="analysis-divergence-item">
-                  <h4>{div.aspecto}</h4>
-                  <p><strong>Diferencia:</strong> {div.diferencia}</p>
-                  {div.impacto_percepcion && (
-                    <p><strong>Impacto en percepción:</strong> {div.impacto_percepcion}</p>
-                  )}
-                  {div.perspectivas_medios && Object.keys(div.perspectivas_medios).length > 0 && (
-                    <div className="analysis-perspectives">
-                      <strong>Perspectivas por medio:</strong>
-                      <ul>
-                        {Object.entries(div.perspectivas_medios).map(([medio, perspectiva]) => (
-                          <li key={medio}><strong>{medio}:</strong> {perspectiva}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Palabras más frecuentes */}
-        {analysis.palabras_mas_frecuentes_por_medio && Object.keys(analysis.palabras_mas_frecuentes_por_medio).length > 0 && (
-          <div className="analysis-detail-section">
-            <h3>Palabras Más Frecuentes por Medio</h3>
-            <div className="analysis-words-grid">
-              {Object.entries(analysis.palabras_mas_frecuentes_por_medio).map(([medio, palabras]) => (
-                <div key={medio} className="analysis-words-item">
-                  <h4>{medio}</h4>
-                  {palabras.positivas && palabras.positivas.length > 0 && (
-                    <div className="analysis-words-category">
-                      <span className="analysis-words-label positivas">Positivas:</span>
-                      <span className="analysis-words-list">{palabras.positivas.join(', ')}</span>
-                    </div>
-                  )}
-                  {palabras.negativas && palabras.negativas.length > 0 && (
-                    <div className="analysis-words-category">
-                      <span className="analysis-words-label negativas">Negativas:</span>
-                      <span className="analysis-words-list">{palabras.negativas.join(', ')}</span>
-                    </div>
-                  )}
-                  {palabras.neutras && palabras.neutras.length > 0 && (
-                    <div className="analysis-words-category">
-                      <span className="analysis-words-label neutras">Neutras:</span>
-                      <span className="analysis-words-list">{palabras.neutras.join(', ')}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Omisiones */}
-        {(analysis.omisiones_importantes || analysis.omisiones_relevantes) && (
-          <div className="analysis-detail-section">
-            <h3>Omisiones Importantes</h3>
-            <div className="analysis-omissions">
-              {(analysis.omisiones_importantes || analysis.omisiones_relevantes)?.map((omision, idx) => (
-                <div key={idx} className="analysis-omission-item">
-                  <strong>{omision.medio}:</strong>
-                  <p>{omision.informacion_omitida}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Recomendación para el lector */}
-        {analysis.recomendacion_para_lector && (
-          <div className="analysis-detail-section">
-            <h3>💡 Recomendación</h3>
-            <div className="analysis-recommendation-box">
-              <p>{analysis.recomendacion_para_lector}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Estadísticas finales */}
-        <div className="analysis-detail-section">
-          <h3>Estadísticas</h3>
-          <div className="analysis-detail-stats">
-            <div className="analysis-stat">
-              <span className="analysis-stat-label">Total de artículos</span>
-              <span className="analysis-stat-value">{analysis.total_articulos}</span>
-            </div>
-            <div className="analysis-stat">
-              <span className="analysis-stat-label">Medios únicos</span>
-              <span className="analysis-stat-value">{analysis.total_medios}</span>
-            </div>
-            <div className="analysis-stat">
-              <span className="analysis-stat-label">Fecha de análisis</span>
-              <span className="analysis-stat-value">
-                {new Date(analysis.fecha_analisis).toLocaleDateString('es-ES')}
+          return (
+            <button
+              type="button"
+              key={`${analysis.tema}-${analysis.fecha_analisis}`}
+              className="analysis-list-item"
+              onClick={() => setSelectedAnalysis(analysis)}
+            >
+              <span className="analysis-card-stat" aria-label={`${analysis.estadisticas.total_articulos} artículos`}>
+                <strong>{analysis.estadisticas.total_articulos}</strong>
+                <span>artículos</span>
               </span>
-            </div>
+              <span className="analysis-item-content">
+                <span className="analysis-item-title">{analysis.tema}</span>
+                <span className="analysis-source-list" aria-label={`${analysis.estadisticas.total_medios} medios incluidos`}>
+                  {mediaNames.slice(0, 4).map((medium) => (
+                    <span key={medium} className="analysis-source-tag">{medium}</span>
+                  ))}
+                  {mediaNames.length > 4 && (
+                    <span className="analysis-source-tag">+{mediaNames.length - 4}</span>
+                  )}
+                </span>
+                <span className="analysis-item-date">
+                  <time dateTime={analysis.fecha_analisis}>{formatAnalysisDate(analysis.fecha_analisis)}</time>
+                  <span>{analysis.estadisticas.total_medios} medios</span>
+                </span>
+              </span>
+              <span className="analysis-item-arrow" aria-hidden="true">→</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function AnalysisDetail({
+  analysis,
+  onBack,
+}: {
+  analysis: AnalysisDocument;
+  onBack: () => void;
+}) {
+  return (
+    <article className="analysis-detail-container">
+      <header className="analysis-detail-header">
+        <button type="button" className="analysis-back-button" onClick={onBack}>
+          <span aria-hidden="true">←</span> Volver a los análisis
+        </button>
+        <p className="analysis-eyebrow">Análisis de cobertura</p>
+        <h2 className="analysis-detail-title">{analysis.tema}</h2>
+        <p className="analysis-detail-date">
+          Publicado <time dateTime={analysis.fecha_analisis}>{formatAnalysisDate(analysis.fecha_analisis)}</time>
+        </p>
+      </header>
+
+      <div className="analysis-detail-content">
+        <section className="analysis-stats" aria-label="Datos de cobertura">
+          <div className="analysis-stat">
+            <span>Artículos analizados</span>
+            <strong>{analysis.estadisticas.total_articulos}</strong>
           </div>
+          <div className="analysis-stat">
+            <span>Medios incluidos</span>
+            <strong>{analysis.estadisticas.total_medios}</strong>
+          </div>
+        </section>
+
+        <div className="analysis-sections">
+          {SECTION_KEYS.map((key) => (
+            <section className="analysis-detail-section" key={key}>
+              <h3>{SECTION_LABELS[key]}</h3>
+              <SectionText text={analysis.secciones[key]} />
+            </section>
+          ))}
         </div>
 
-        {/* Lista de medios */}
-        <div className="analysis-detail-section">
-          <h3>Medios Analizados</h3>
-          <div className="analysis-medios-tags">
-            {analysis.lista_medios.map((medio) => (
-              <span key={medio} className="analysis-medio-tag">{medio}</span>
+        <section className="analysis-detail-section analysis-media-section">
+          <div className="analysis-section-heading">
+            <div>
+              <p className="analysis-eyebrow">Fuentes consultadas</p>
+              <h3>Artículos por medio</h3>
+            </div>
+            <span>{analysis.estadisticas.total_medios} medios · {analysis.estadisticas.total_articulos} artículos</span>
+          </div>
+          <div className="analysis-media-grid">
+            {Object.entries(analysis.medios).map(([medium, details]) => (
+              <section className="analysis-medium" key={medium}>
+                <div className="analysis-medium-heading">
+                  <h4>{medium}</h4>
+                  <span>{details.articulos} {details.articulos === 1 ? 'artículo' : 'artículos'}</span>
+                </div>
+                {details.urls.length > 0 && (
+                  <ul className="analysis-urls-list">
+                    {details.urls.map((articleUrl, index) => {
+                      const href = safeExternalUrl(articleUrl);
+                      return (
+                        <li key={`${articleUrl}-${index}`}>
+                          {href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer">
+                              Leer artículo <span aria-hidden="true">↗</span>
+                            </a>
+                          ) : (
+                            <span className="analysis-invalid-url">Enlace no disponible</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
             ))}
           </div>
-        </div>
+        </section>
+
+        <p className="analysis-editorial-note">
+          Este análisis resume la información incluida en las fuentes disponibles; no sustituye la consulta de los artículos originales.
+        </p>
       </div>
-    </div>
+    </article>
   );
 }

@@ -1,127 +1,189 @@
 [
   {
-    "tema": "Que pasa en Minnesota con el ICE",
-    "fecha_analisis": "2026-01-31T11:21:32.834645",
-    "total_articulos": 30,
-    "resumen_objetivo": "En Minnesota, específicamente en Minneapolis, se han producido una serie de eventos relacionados con el ICE (Servicio de Inmigración y Control de Aduanas) y la política migratoria del gobierno de Trump. Miles de personas han participado en protestas contra el ICE y la política migratoria de Trump, con manifestaciones en más de 250 ciudades de EE.UU. El Senado de EE.UU. aprobó un acuerdo para financiar la Administración y debatir restricciones al ICE.",
-    "lista_medios": ["El Diario", "El Español", "El Mundo", "El País", "La Razón", "Público"],
-    "total_medios": 6,
-    "noticias_analizadas": 30,
-    "puntos_comunes": [
-      "Las protestas contra el ICE y la política migratoria de Trump",
-      "La aprobación del Senado de EE.UU. para financiar la Administración y debatir restricciones al ICE",
-      "La detención de periodistas que cubrían las protestas",
-      "La investigación de derechos civiles sobre eventos relacionados"
-    ],
-    "analisis_5w1h": {
-      "que": "Protestas contra el ICE y la política migratoria de Trump en Minnesota y otras partes de EE.UU.",
-      "quien": "Miles de personas, incluyendo a Bruce Springsteen, han participado en las protestas. También se han mencionado a periodistas como Don Lemon y a políticos como Trump.",
-      "cuando": "Las protestas y eventos relacionados han ocurrido entre el 30 y 31 de enero de 2026.",
-      "donde": "Las protestas se han llevado a cabo en Minneapolis, Minnesota, y en más de 250 ciudades de EE.UU.",
-      "por_que": "Las protestas son una respuesta a la política migratoria de Trump y a la presencia del ICE en Minnesota.",
-      "como": "Las protestas han sido pacíficas en su mayoría, pero ha habido algunos incidentes de violencia. Los manifestantes han utilizado consignas y carteles para expresar su oposición al ICE y a la política migratoria de Trump."
+    "tema": "Marlaska quiere estar en su antiguo oficio",
+    "fecha_analisis": "2026-12-10T10:07:27.411202",
+    "secciones": {
+      "contexto": "El ministro del Interior Fernando Grande‑Marlaska, que ha sido juez en activo y actualmente ocupa la titularidad de la Audiencia Nacional en excedencia, anunció que no recogería el acta de diputado tras su salida del Gobierno. Esta decisión ha generado un debate sobre su posible reingreso a la carrera judicial, tema que ha sido objeto de polémica en los últimos días. El juez Jesús Villegas, con plaza activa en un juzgado de Violencia sobre la Mujer de Valencia y colaborador habitual del programa Horizonte, publicó en la red social X una petición de “firmas” para que Marlaska abandone la judicatura. El mensaje generó una respuesta inmediata del Consejo General del Poder Judicial (CGPJ), que abrió una investigación disciplinaria contra Villegas.",
+      "desarrollo": "El mensaje de Villegas, difundido en su perfil de X, argumentaba que el ministro había generado rechazo en millones de españoles, contrastando con las alabanzas que recibía cuando era juez en activo. El juez se describía a sí mismo como “muy participativo” y citaba elogios de ambos bandos político‑sociales. La publicación fue seguida de inmediato por la apertura de una diligencia informativa de oficio por parte del promotor de la Acción Disciplinaria del CGPJ, Ricardo Conde. El órgano de gobierno de los jueces notificó a Villegas la apertura de la investigación y solicitó un informe sobre los hechos. La medida se tomó tras la publicación del texto en X y la cobertura de los medios, en particular de EL PAÍS, que difundió el contenido del mensaje.\n\nParalelamente, la juez Beatriz Biedma, instructora del caso de David Sánchez Pérez‑Castejón, recibió amenazas de muerte a través de su correo institucional el 6 de diciembre. El contenido del correo incluía insultos y amenazas explícitas contra su vida y la de sus hijos. Biedma denunció la situación ante la Policía Nacional y, según informes de EL MUNDO y LA RAZÓN, el Ministerio del Interior había retirado su escolta tras la aparición de una supuesta trama que buscaba desestabilizar causas judiciales vinculadas al Gobierno. Aunque la amenaza a Biedma no está directamente relacionada con el caso Marlaska, refleja el clima de tensión que rodea a la judicatura en la actualidad.",
+      "cronologia": "- 29 de noviembre: Marlaska deja el Gobierno y anuncia que no recogerá el acta de diputado.  \n- 6 de diciembre: Biedma recibe amenazas de muerte por correo electrónico.  \n- 7 de diciembre: Villegas publica en X la petición de firmas contra Marlaska.  \n- 8 de diciembre: EL PAÍS publica el mensaje de Villegas y el CGPJ anuncia la apertura de la investigación disciplinaria.  \n- 9 de diciembre: El CGPJ notifica oficialmente a Villegas y solicita informe.  \n- 10 de diciembre: Se confirma la apertura de la diligencia informativa por parte del promotor de la Acción Disciplinaria.",
+      "situacion_actual": "El CGPJ mantiene la investigación disciplinaria en curso, con la diligencia informativa abierta de oficio. No se ha presentado aún un expediente formal contra Villegas, pero el proceso se considera un paso previo a la posible apertura de un expediente disciplinario. En cuanto a Marlaska, no se ha tomado ninguna medida legal que impida su reingreso a la judicatura; su decisión de no recoger el acta de diputado no afecta su condición de juez en excedencia. La amenaza a Biedma sigue siendo objeto de investigación policial, y la retirada de su escolta por parte del Ministerio del Interior ha sido confirmada por fuentes oficiales.",
+      "perspectivas_informativas": "La cobertura mediática ha sido amplia, con varios diarios nacionales informando sobre la petición de firmas y la respuesta del CGPJ. Los medios han señalado la polémica sobre la separación de la función judicial y la política, destacando la importancia de la independencia del Poder Judicial. La amenaza a Biedma ha sido reportada en medios de prensa regional y nacional, generando preocupación sobre la seguridad de los magistrados. La investigación disciplinaria contra Villegas se presenta como un caso emblemático de la tensión entre la actividad política de los jueces y las normas de conducta profesional.",
+      "cuestiones_pendientes": "- ¿Se abrirá un expediente disciplinario formal contra Villegas y, en caso afirmativo, cuáles serán las consecuencias?  \n- ¿Qué medidas se tomarán para garantizar la seguridad de los magistrados que reciben amenazas, como Biedma?  \n- ¿Cómo se interpretará la decisión de Marlaska de no recoger el acta de diputado en el contexto de su posible reingreso a la judicatura?  \n- ¿Qué impacto tendrá la investigación disciplinaria en la percepción pública de la independencia del Poder Judicial?"
+    },
+    "medios": {
+      "El Diario": {
+        "articulos": 1,
+        "urls": [
+          "https://www.eldiario.es/politica/judicial-abre-investigacion-juez-recoge-firmas-marlaska_1_13724369.html"
+        ]
+      },
+      "El Español": {
+        "articulos": 1,
+        "urls": [
+          "https://www.elespanol.com/espana/20261209/balas-reivindica-labor-uco-frente-ataques-gobierno-psoe-victoria-audaces/1003744488532_0.html"
+        ]
+      },
+      "El Mundo": {
+        "articulos": 2,
+        "urls": [
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html",
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html"
+        ]
+      },
+      "El País": {
+        "articulos": 1,
+        "urls": [
+          "https://elpais.com/espana/2026-12-09/el-poder-judicial-abre-una-investigacion-al-juez-en-activo-que-pedia-firmas-contra-marlaska.html"
+        ]
+      },
+      "La Razón": {
+        "articulos": 1,
+        "urls": [
+          "https://www.larazon.es/espana/biedma-recibe-amenazas-muerte-retirarle-interior-escolta-voy-ser-peor-pesadilla_202612096b19b8f01a01822aa0ba1ae2.html"
+        ]
+      },
+      "La Vanguardia": {
+        "articulos": 1,
+        "urls": [
+          "https://www.lavanguardia.com/politica/20261208/11703355/juez-acvtivo-pide-firmas-marlaska-abandone-carrera-judicial-manche-toga.html"
+        ]
+      },
+      "Público": {
+        "articulos": 1,
+        "urls": [
+          "https://www.publico.es/politica/tribunales/poder-judicial-abre-investigacion-juez-activo-pedir-firmas-marlaska.html"
+        ]
+      }
     },
     "estadisticas": {
-      "distribucion_por_medio": {
-        "El País": {
-          "num_articulos": 11,
-          "porcentaje_cobertura": 36.67,
-          "tono": "crítico",
-          "urls": ["https://elpais.com/noticia1", "https://elpais.com/noticia2", "https://elpais.com/noticia3"]
-        },
-        "El Mundo": {
-          "num_articulos": 8,
-          "porcentaje_cobertura": 26.67,
-          "tono": "analítico",
-          "urls": ["https://elmundo.es/noticia1", "https://elmundo.es/noticia2"]
-        },
-        "El Diario": {
-          "num_articulos": 5,
-          "porcentaje_cobertura": 16.67,
-          "tono": "crítico",
-          "urls": ["https://eldiario.es/noticia1", "https://eldiario.es/noticia2"]
-        },
-        "El Español": {
-          "num_articulos": 4,
-          "porcentaje_cobertura": 13.33,
-          "tono": "neutral",
-          "urls": ["https://elespanol.com/noticia1"]
-        },
-        "Público": {
-          "num_articulos": 1,
-          "porcentaje_cobertura": 3.33,
-          "tono": "neutral",
-          "urls": ["https://publico.es/noticia1"]
-        },
-        "La Razón": {
-          "num_articulos": 1,
-          "porcentaje_cobertura": 3.33,
-          "tono": "crítico",
-          "urls": ["https://larazon.es/noticia1"]
-        }
-      }
+      "total_articulos": 8,
+      "total_medios": 7
     }
   },
   {
-    "tema": "¿Qué paso en Adamuz y cómo es la situación hoy?",
-    "fecha_analisis": "2026-01-31T11:27:05.617392",
-    "total_articulos": 30,
-    "resumen_objetivo": "El 30 de enero de 2026, un accidente de tren ocurrió en Adamuz, resultando en 46 víctimas mortales. El gobierno ha prometido llegar hasta el final para esclarecer lo sucedido. Los medios han cubierto el evento desde diferentes perspectivas, destacando la necesidad de mejorar la seguridad en los trenes y la atención a las víctimas.",
-    "lista_medios": ["20 Minutos", "ABC", "El Diario", "El Español", "El Mundo", "El País", "La Razón"],
-    "total_medios": 7,
-    "noticias_analizadas": 30,
-    "puntos_comunes": [
-      "El accidente de tren en Adamuz resultó en 46 muertes",
-      "El gobierno ha prometido esclarecer lo sucedido",
-      "La seguridad en los trenes es un tema de preocupación",
-      "Investigación en curso sobre las causas del accidente"
-    ],
-    "analisis_5w1h": {
-      "que": "Accidente de tren en Adamuz que resultó en 46 víctimas mortales",
-      "quien": "Pasajeros del tren de Renfe, el gobierno de España, autoridades de investigación",
-      "cuando": "30 de enero de 2026",
-      "donde": "Adamuz, Córdoba, España",
-      "por_que": "Causas en investigación - posible fallo mecánico o de señalización",
-      "como": "Colisión de dos trenes de pasajeros, causando múltiples víctimas y heridos"
+    "tema": "El futuro de Marlaska quiere estar en su antiguo oficio",
+    "fecha_analisis": "2026-12-10T09:49:53.081132",
+    "secciones": {
+      "contexto": "Fernando Grande‑Marlaska, exministro del Interior y juez de la Audiencia Nacional en excedencia, anunció el lunes que no recogería el acta de diputado que obtuvo el 29 de noviembre. Con la salida del Gobierno, se plantea su posible reingreso a la carrera judicial, lo que ha generado controversia dentro del Poder Judicial y la política española. La figura de Marlaska ha sido objeto de elogios y críticas en ambos bandos políticos, y su futuro profesional se ha convertido en un tema de debate público.",
+      "desarrollo": "El juez Jesús Villegas, con plaza activa en un juzgado de Violencia sobre la Mujer de Valencia, publicó en la red social X un mensaje solicitando “firmas” para que Marlaska abandonara la carrera judicial. Villegas argumentó que el ministro había generado rechazo en millones de españoles, contrastándolo con las alabanzas que había recibido mientras ejercía como juez. La petición de firmas fue percibida como una acción política que cruzaba la línea de la imparcialidad judicial. En respuesta, el Consejo General del Poder Judicial (CGPJ) abrió una investigación disciplinaria contra Villegas de oficio, tras la publicación del mensaje y la cobertura mediática por parte de El País. El promotor de la Acción Disciplinaria, Ricardo Conde, notificó al magistrado la apertura de la diligencia informativa, solicitando un informe sobre los hechos.\n\nMientras tanto, la juez Beatriz Biedma, instructora del caso de David Sánchez Pérez‑Castejón, recibió amenazas de muerte en su correo institucional el 6 de diciembre. El contenido del mensaje incluía insultos y amenazas explícitas contra su vida y la de sus hijos. Biedma presentó una denuncia ante la Comisaría Nacional de la capital pacense. La amenaza se produjo tras la retirada de la escolta asignada por el Ministerio del Interior, decisión que se vinculó a la supuesta trama de “cloacas del PSOE” que buscaba desestabilizar causas judiciales vinculadas al presidente del Gobierno. El caso ha sido cubierto por El Mundo y La Razón, que destacan la gravedad de las amenazas y la posible implicación de actores políticos.\n\nEn el ámbito de la Guardia Civil, el coronel Antonio Balas, jefe de la Unidad Central Operativa (UCO), elogió la labor de sus agentes durante una comida de Navidad, calificándola de “estoica” ante las presiones que enfrentan al investigar casos vinculados al PSOE y al entorno de Pedro Sánchez. Balas también afirmó que la UCO “soporta lo peor” en medio de un cerco mediático y político. Sus declaraciones coinciden con la apertura de diligencias por parte del juez Santiago Pedraz para investigar supuestas maniobras de Leire Díez y Santos Cerdán que obstaculizarían las causas del PSOE.\n\nEl CGPJ también ha abierto una investigación disciplinaria contra otro juez en activo por publicar un vídeo contra el PSOE durante la campaña electoral, lo que indica una tendencia a controlar la actividad de los jueces en el ámbito político. Además, se ha informado que el “número dos” de Bolaños, Manuel Olmedo, quien también es magistrado de carrera, acompañará a Marlaska al Tribunal Supremo en enero, lo que sugiere que la transición de Marlaska a la judicatura podría consolidarse en el futuro cercano.",
+      "cronologia": "- 29 nov. 2026: Marlaska recibe acta de diputado y anuncia que no la recogerá.  \n- 6 dic. 2026: Biedma recibe amenazas de muerte en su correo institucional.  \n- 9 dic. 2026: CGPJ abre investigación disciplinaria contra Villegas por su petición de firmas.  \n- 9 dic. 2026: CGPJ notifica a Villegas la apertura de la diligencia informativa.  \n- 9 dic. 2026: Se informa de la apertura de investigación disciplinaria contra otro juez por vídeo contra el PSOE.  \n- 9 dic. 2026: Se anuncia que Olmedo acompañará a Marlaska al Tribunal Supremo en enero.",
+      "situacion_actual": "Marlaska sigue sin recoger el acta de diputado y su reingreso a la judicatura permanece en discusión. La investigación disciplinaria contra Villegas está en curso, y el CGPJ continúa evaluando la posible apertura de un expediente. Biedma ha presentado la denuncia de amenazas, y la Policía Nacional está investigando el origen de los mensajes. La UCO mantiene su postura de independencia y continúa con sus investigaciones, mientras que el Ministerio del Interior ha retirado la escolta de Biedma, lo que ha generado preocupación sobre su seguridad. El Tribunal Supremo se prepara para recibir a Marlaska y a Olmedo a partir de enero, lo que podría marcar un cambio significativo en la composición del órgano judicial.",
+      "perspectivas_informativas": "Los medios han abordado el tema desde distintas perspectivas. El País y El Mundo han centrado la cobertura en la dimensión política de la petición de firmas y la posible interferencia judicial. La Razón ha destacado la gravedad de las amenazas a Biedma y la implicación de actores políticos. Los comunicados del CGPJ y de la UCO ofrecen una visión institucional, subrayando la necesidad de mantener la independencia judicial y la integridad de las investigaciones. La cobertura mediática refleja una tensión entre la política y la judicatura, con un enfoque crítico hacia la participación de jueces en campañas públicas.",
+      "cuestiones_pendientes": "- Resultado de la investigación disciplinaria contra Villegas y su posible sanción.  \n- Decisión final sobre el reingreso de Marlaska a la carrera judicial y su asignación en el Tribunal Supremo.  \n- Resolución del caso de amenazas a Biedma, incluyendo la identificación de los responsables y la protección de la magistrada.  \n- Continuidad de las investigaciones de la UCO y su impacto en la percepción pública de la independencia judicial.  \n- Evaluación de las medidas de seguridad para jueces que se encuentran bajo amenazas o presión política.  \n\nEstas cuestiones determinarán el rumbo de la relación entre el Poder Judicial y la política española en los próximos meses."
+    },
+    "medios": {
+      "El Diario": {
+        "articulos": 1,
+        "urls": [
+          "https://www.eldiario.es/politica/judicial-abre-investigacion-juez-recoge-firmas-marlaska_1_13724369.html"
+        ]
+      },
+      "El Español": {
+        "articulos": 1,
+        "urls": [
+          "https://www.elespanol.com/espana/20261209/balas-reivindica-labor-uco-frente-ataques-gobierno-psoe-victoria-audaces/1003744488532_0.html"
+        ]
+      },
+      "El Mundo": {
+        "articulos": 2,
+        "urls": [
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html",
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html"
+        ]
+      },
+      "El País": {
+        "articulos": 1,
+        "urls": [
+          "https://elpais.com/espana/2026-12-09/el-poder-judicial-abre-una-investigacion-al-juez-en-activo-que-pedia-firmas-contra-marlaska.html"
+        ]
+      },
+      "La Razón": {
+        "articulos": 3,
+        "urls": [
+          "https://www.larazon.es/espana/balas-elogia-uco-soportar-peor-pleno-cerco-marlaska_202612096b19a0a7d5ef9f61f4bd6f2e.html",
+          "https://www.larazon.es/espana/biedma-recibe-amenazas-muerte-retirarle-interior-escolta-voy-ser-peor-pesadilla_202612096b19b8f01a01822aa0ba1ae2.html",
+          "https://www.larazon.es/espana/numero-dos-bolanos-acompanara-marlaska-tribunal-supremo_202612106b19a6adcbdd9a279d95a39b.html"
+        ]
+      },
+      "La Vanguardia": {
+        "articulos": 1,
+        "urls": [
+          "https://www.lavanguardia.com/politica/20261208/11703355/juez-acvtivo-pide-firmas-marlaska-abandone-carrera-judicial-manche-toga.html"
+        ]
+      },
+      "Público": {
+        "articulos": 1,
+        "urls": [
+          "https://www.publico.es/politica/tribunales/poder-judicial-abre-investigacion-juez-activo-pedir-firmas-marlaska.html"
+        ]
+      }
     },
     "estadisticas": {
-      "distribucion_por_medio": {
-        "El País": {
-          "num_articulos": 6,
-          "porcentaje_cobertura": 20.0,
-          "tono": "neutral"
-        },
-        "El Diario": {
-          "num_articulos": 6,
-          "porcentaje_cobertura": 20.0,
-          "tono": "neutral"
-        },
-        "ABC": {
-          "num_articulos": 5,
-          "porcentaje_cobertura": 16.67,
-          "tono": "neutral"
-        },
-        "El Mundo": {
-          "num_articulos": 5,
-          "porcentaje_cobertura": 16.67,
-          "tono": "neutral"
-        },
-        "El Español": {
-          "num_articulos": 5,
-          "porcentaje_cobertura": 16.67,
-          "tono": "neutral"
-        },
-        "20 Minutos": {
-          "num_articulos": 2,
-          "porcentaje_cobertura": 6.67,
-          "tono": "neutral"
-        },
-        "La Razón": {
-          "num_articulos": 1,
-          "porcentaje_cobertura": 3.33,
-          "tono": "neutral"
-        }
+      "total_articulos": 10,
+      "total_medios": 7
+    }
+  },
+  {
+    "tema": "El futuro de Marlaska",
+    "fecha_analisis": "2026-12-10T09:38:56.997599",
+    "secciones": {
+      "contexto": "Fernando Grande‑Marlaska, ex ministro del Interior y juez de la Audiencia Nacional en excedencia, anunció su salida del Gobierno el 29 de noviembre de 2026 y se negó a recoger el acta de diputado que había obtenido. Su decisión generó un debate sobre la posible reincorporación a la carrera judicial. En este entorno, el juez Jesús Villegas, con plaza activa en el Juzgado de Violencia sobre la Mujer de Valencia, publicó en la red X un mensaje solicitando “firmas” para que Marlaska abandonara la judicatura. La petición se enmarca en un clima de polarización política y de cuestionamientos sobre la independencia del Poder Judicial.",
+      "desarrollo": "El mensaje de Villegas, difundido en redes sociales, criticó la “alabanza” que Marlaska había recibido durante su mandato, tanto de la derecha como de la izquierda, y afirmó que el rechazo de la ciudadanía justificaba su salida. La publicación generó una respuesta inmediata del Consejo General del Poder Judicial (CGPJ), que abrió una investigación disciplinaria de oficio contra el juez. El promotor de la Acción Disciplinaria, Ricardo Conde, notificó a Villegas la apertura de una diligencia informativa y solicitó un informe sobre los hechos. Paralelamente, el CGPJ informó que la investigación se iniciaría tras la publicación del texto en X y la cobertura periodística de la misma.\n\nMientras tanto, la juez Beatriz Biedma, instructora del caso de David Sánchez Pérez‑Castejón, recibió amenazas de muerte en un correo institucional el 6 de diciembre. El contenido del mensaje incluía insultos y amenazas explícitas contra su vida y la de sus hijos. Biedma denunció las agresiones ante la Policía Nacional y se informó que el Ministerio del Interior había retirado su escolta tras la revelación de una supuesta trama de desestabilización de causas judiciales vinculadas al entorno de Pedro Sánchez. La situación de Biedma refleja la tensión entre la investigación de la Unidad Central Operativa (UCO) y la protección de los jueces.\n\nEl coronel Antonio Balas, jefe de la UCO, aprovechó la comida de Navidad para elogiar a sus agentes por su “estoica actitud” frente a las presiones mediáticas y políticas. Balas destacó la independencia de la unidad y la “victoria de los audaces” en la investigación de casos vinculados al PSOE. Su discurso coincidió con la apertura de diligencias por parte del juez Santiago Pedraz para investigar supuestas maniobras de Leire Díez y Santos Cerdán que obstaculizarían las causas del partido socialista.",
+      "cronologia": "- **29 nov. 2026** – Marlaska anuncia su salida del Gobierno y se niega a recoger el acta de diputado.  \n- **6 dic. 2026** – Biedma recibe amenazas de muerte en su correo institucional.  \n- **8 dic. 2026** – Villegas publica en X la petición de firmas contra Marlaska.  \n- **9 dic. 2026** – CGPJ abre investigación disciplinaria contra Villegas y notifica la diligencia informativa.  \n- **9 dic. 2026** – Balas elogia a la UCO en la comida de Navidad.  \n- **10 dic. 2026** – Se confirma la retirada de la escolta de Biedma por parte del Ministerio del Interior.",
+      "situacion_actual": "El CGPJ mantiene la investigación disciplinaria contra Villegas en curso, con la diligencia informativa en fase de recopilación de pruebas. No se ha iniciado expediente penal contra Marlaska, aunque su posible reincorporación a la judicatura sigue siendo objeto de debate. La juez Biedma continúa bajo protección policial, y la Policía Nacional sigue investigando las amenazas recibidas. La UCO mantiene su labor investigativa, con el coronel Balas reforzando la moral de sus agentes ante la presión política.",
+      "perspectivas_informativas": "Los artículos presentan una visión convergente sobre la apertura de la investigación disciplinaria y las amenazas a Biedma, aunque difieren en el énfasis dado a la polarización política. Algunos textos subrayan la “alabanza” de Marlaska por ambos bandos, mientras que otros centran la atención en la “independencia” de la UCO y la “victoria de los audaces”. Se observa una tendencia a destacar la tensión entre el Poder Judicial y el Ministerio del Interior, sin que se presenten conclusiones definitivas sobre la culpabilidad o la legitimidad de las acciones de los involucrados.",
+      "cuestiones_pendientes": "1. ¿Se producirá la reincorporación de Marlaska a la judicatura y bajo qué condiciones?  \n2. ¿Cuál será el resultado de la investigación disciplinaria contra Villegas y las posibles sanciones?  \n3. ¿Se determinará la responsabilidad del Ministerio del Interior en la retirada de la escolta de Biedma?  \n4. ¿Qué medidas de protección se implementarán para los jueces que investigan casos sensibles?  \n5. ¿Cómo afectarán estos acontecimientos a la percepción pública de la independencia del Poder Judicial?"
+    },
+    "medios": {
+      "El Diario": {
+        "articulos": 1,
+        "urls": [
+          "https://www.eldiario.es/politica/judicial-abre-investigacion-juez-recoge-firmas-marlaska_1_13724369.html"
+        ]
+      },
+      "El Español": {
+        "articulos": 1,
+        "urls": [
+          "https://www.elespanol.com/espana/20261209/balas-reivindica-labor-uco-frente-ataques-gobierno-psoe-victoria-audaces/1003744488532_0.html"
+        ]
+      },
+      "El Mundo": {
+        "articulos": 2,
+        "urls": [
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html",
+          "https://www.elmundo.es/espana/2026/12/09/6b19c2bcfdddffbd2e8b4594.html"
+        ]
+      },
+      "El País": {
+        "articulos": 1,
+        "urls": [
+          "https://elpais.com/espana/2026-12-09/el-poder-judicial-abre-una-investigacion-al-juez-en-activo-que-pedia-firmas-contra-marlaska.html"
+        ]
+      },
+      "La Razón": {
+        "articulos": 3,
+        "urls": [
+          "https://www.larazon.es/espana/balas-elogia-uco-soportar-peor-pleno-cerco-marlaska_202612096b19a0a7d5ef9f61f4bd6f2e.html",
+          "https://www.larazon.es/espana/biedma-recibe-amenazas-muerte-retirarle-interior-escolta-voy-ser-peor-pesadilla_202612096b19b8f01a01822aa0ba1ae2.html",
+          "https://www.larazon.es/espana/numero-dos-bolanos-acompanara-marlaska-tribunal-supremo_202612106b19a6adcbdd9a279d95a39b.html"
+        ]
+      },
+      "La Vanguardia": {
+        "articulos": 1,
+        "urls": [
+          "https://www.lavanguardia.com/politica/20261208/11703355/juez-acvtivo-pide-firmas-marlaska-abandone-carrera-judicial-manche-toga.html"
+        ]
+      },
+      "Público": {
+        "articulos": 1,
+        "urls": [
+          "https://www.publico.es/politica/tribunales/poder-judicial-abre-investigacion-juez-activo-pedir-firmas-marlaska.html"
+        ]
       }
+    },
+    "estadisticas": {
+      "total_articulos": 10,
+      "total_medios": 7
     }
   }
 ]
