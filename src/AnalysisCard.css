@@ -443,3 +443,52 @@
 .analysis-list-heading > p:last-child {
   color: #c4c0b7;
 }
+
+/* Contraste de la vista de detalle sobre el fondo oscuro de la página. */
+.analysis-detail-container {
+  --analysis-ink: #f0ede6;
+  --analysis-muted: #c4c0b7;
+  --analysis-line: #625f58;
+  color: var(--analysis-ink);
+}
+
+.analysis-detail-container .analysis-eyebrow {
+  color: #b8b1a5;
+}
+
+.analysis-detail-container .analysis-detail-title,
+.analysis-detail-container .analysis-detail-section h3 {
+  color: #f0ede6;
+}
+
+.analysis-detail-container .analysis-detail-date,
+.analysis-detail-container .analysis-section-copy,
+.analysis-detail-container .analysis-section-heading > span,
+.analysis-detail-container .analysis-editorial-note {
+  color: #d0ccc3;
+}
+
+.analysis-detail-container .analysis-back-button {
+  color: #f0ede6;
+  border-color: #8c877d;
+}
+
+/* Las tarjetas claras conservan texto oscuro para mantener su contraste. */
+.analysis-detail-container .analysis-stat,
+.analysis-detail-container .analysis-medium {
+  color: #292720;
+}
+
+.analysis-detail-container .analysis-stat strong,
+.analysis-detail-container .analysis-medium-heading h4 {
+  color: #292720;
+}
+
+.analysis-detail-container .analysis-stat span,
+.analysis-detail-container .analysis-medium-heading > span {
+  color: #716e65;
+}
+
+.analysis-detail-container .analysis-medium a {
+  color: #625b4d;
+}
