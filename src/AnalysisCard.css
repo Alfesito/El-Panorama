@@ -430,3 +430,16 @@
     transition: none;
   }
 }
+
+/* Mejora de contraste del encabezado sobre el fondo oscuro de la página. */
+.analysis-list-heading .analysis-eyebrow {
+  color: #b8b1a5;
+}
+
+.analysis-list-heading h2 {
+  color: #f0ede6;
+}
+
+.analysis-list-heading > p:last-child {
+  color: #c4c0b7;
+}
