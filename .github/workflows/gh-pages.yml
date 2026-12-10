@@ -24,7 +24,7 @@ jobs:
       run: npm ci
     - name: Build
       env:
-        VITE_NEWSLETTER_API_URL: ${{ vars.VITE_NEWSLETTER_API_URL }}
+        VITE_NEWSLETTER_API_URL: ${{ vars.VITE_NEWSLETTER_API_URL || 'https://newsletter-api.el-panorama-noticias.workers.dev/subscribe' }}
         VITE_CONDITIONS_URL: ${{ vars.VITE_CONDITIONS_URL }}
       run: npm run build
     - name: Upload artifact

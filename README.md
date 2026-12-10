@@ -61,7 +61,7 @@ El frontend envía con `POST` y `Content-Type: application/json`:
 
 Configuración pública del frontend:
 
-- `VITE_NEWSLETTER_API_URL`: URL HTTPS del endpoint server-side. Si no está configurada, el diálogo muestra un error y no llama a Resend.
+- `VITE_NEWSLETTER_API_URL`, opcional: URL HTTPS del endpoint server-side. Si no hay ningún endpoint efectivo, el diálogo muestra un error y no llama a Resend. En GitHub Pages, se usa como sobreescritura y, si no está definida, `https://newsletter-api.el-panorama-noticias.workers.dev/subscribe`.
 - `VITE_CONDITIONS_URL`, opcional: enlace a las condiciones que se aceptan.
 - En GitHub Pages, estas variables se leen como **repository variables** al construir. No son secrets.
 
