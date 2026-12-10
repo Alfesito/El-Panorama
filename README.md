@@ -36,7 +36,6 @@ Hay una diferencia de esquema que debe resolverse con cuidado: el productor Pyth
 - `src/WebViewPage.tsx`: apertura de una noticia en iframe o pestaña externa.
 - `src/config/config.tsx`: URL de noticias, tendencias y modo servidor.
 - `src/config/json/`: datos locales versionados.
-- `scripts/download-analysis.sh`: descarga el JSON histórico del otro repositorio.
 
 ## Notas para cambios
 
