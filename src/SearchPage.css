@@ -40,6 +40,14 @@ body {
   white-space: nowrap;
 }
 
+.header-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-self: end;
+  gap: 0.5rem;
+}
+
 .page-header .header-content h1 {
   color: #211f1b;
   font-size: 1.25rem;
@@ -676,6 +684,12 @@ body {
     padding: 0.65rem 0.75rem;
   }
 
+  .header-actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-self: stretch;
+  }
+
   .page-header .header-content h1 {
     font-size: 1.05rem;
   }
@@ -695,8 +709,11 @@ body {
   }
 
   .header-search-panel {
-    right: calc(100% + 0.45rem);
-    width: min(310px, calc(100vw - 5.5rem));
+    top: calc(100% + 0.45rem);
+    right: 0;
+    left: auto;
+    width: min(310px, calc(100vw - 1.5rem));
+    transform: none;
   }
 
   .trends-strip {

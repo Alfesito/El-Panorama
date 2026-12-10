@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import './SearchPage.css';
 import WebViewPage from './WebViewPage';
 import AnalysisCard from './AnalysisCard';
+import NewsletterDialog from './newsletter/NewsletterDialog';
 import type { NewsItem, TrendsItem } from './types';
 
 type SearchPageProps = {
@@ -247,34 +248,37 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
             </button>
           </nav>
 
-          <div className="header-search-container">
-            <button
-              type="button"
-              className="header-search-toggle"
-              aria-expanded={showSearch}
-              aria-controls="news-search-panel"
-              onClick={() => setShowSearch((isOpen) => !isOpen)}
-            >
-              <span aria-hidden="true">⌕</span>
-              <span>Buscar</span>
-            </button>
-            {showSearch && (
-              <form id="news-search-panel" className="header-search-panel" role="search" onSubmit={submitSearch}>
-                <label className="sr-only" htmlFor="news-search-input">Buscar noticias</label>
-                <input
-                  ref={searchInputRef}
-                  id="news-search-input"
-                  className="search-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Escape') setShowSearch(false);
-                  }}
-                  placeholder="Buscar noticias, medios o temas…"
-                />
-              </form>
-            )}
+          <div className="header-actions">
+            <NewsletterDialog />
+            <div className="header-search-container">
+              <button
+                type="button"
+                className="header-search-toggle"
+                aria-expanded={showSearch}
+                aria-controls="news-search-panel"
+                onClick={() => setShowSearch((isOpen) => !isOpen)}
+              >
+                <span aria-hidden="true">⌕</span>
+                <span>Buscar</span>
+              </button>
+              {showSearch && (
+                <form id="news-search-panel" className="header-search-panel" role="search" onSubmit={submitSearch}>
+                  <label className="sr-only" htmlFor="news-search-input">Buscar noticias</label>
+                  <input
+                    ref={searchInputRef}
+                    id="news-search-input"
+                    className="search-input"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') setShowSearch(false);
+                    }}
+                    placeholder="Buscar noticias, medios o temas…"
+                  />
+                </form>
+              )}
+            </div>
           </div>
         </header>
 

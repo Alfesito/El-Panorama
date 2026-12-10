@@ -1,0 +1,7 @@
+
+name = "newsletter-api"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+[vars]
+ALLOWED_ORIGIN = "https://alfesito.github.io"

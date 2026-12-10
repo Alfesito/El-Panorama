@@ -1,0 +1,12 @@
+{
+  "name": "el-panorama-newsletter-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "resend": "^6.43.2"
+  }
+}
