@@ -26,6 +26,10 @@ jobs:
           secrets: |
             RESEND_API_KEY
             RESEND_AUDIENCE_ID
+            RESEND_FROM_EMAIL
+            NEWSLETTER_CONFIRMATION_SECRET
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          NEWSLETTER_CONFIRMATION_SECRET: ${{ secrets.NEWSLETTER_CONFIRMATION_SECRET }}
