@@ -104,7 +104,7 @@ export default function NewsletterDialog() {
             <h2 id="newsletter-dialog-title">
               {status === 'success'
                 ? 'Solicitud recibida'
-                : 'Recibir newsletter diaria'}
+                : 'Recibir newsletter'}
             </h2>
             <button
               type="button"
@@ -143,7 +143,7 @@ export default function NewsletterDialog() {
             >
               <p id="newsletter-dialog-description" className="newsletter-intro">
                 Introduce tu correo y acepta las condiciones para recibir la
-                newsletter diaria.
+                newsletter.
               </p>
 
               <div className="newsletter-field">
@@ -201,7 +201,7 @@ export default function NewsletterDialog() {
                     }
                   />
                   <label htmlFor="newsletter-consent">
-                    Acepto las condiciones para recibir la newsletter diaria.
+                    Acepto las condiciones para recibir la newsletter.
                   </label>
                 </div>
 
