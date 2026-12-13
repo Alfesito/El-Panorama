@@ -13,7 +13,7 @@ La funcionalidad se llama **“Recibir newsletter”** y forma parte de la cabec
 7. El worker crea o reactiva el contacto en Resend.
 8. Se muestra una página web con el mensaje:
 
-> Tu suscripción a El Panorama se ha confirmado correctamente
+> Tu suscripción a El Panoramax se ha confirmado correctamente
 
 La implementación incluye formulario accesible, validación en navegador y servidor, tokens HMAC-SHA256 con expiración y purpose, correo de confirmación, ruta `/confirm`, integración con Resend, páginas de éxito y error, CORS, despliegue en Cloudflare Workers y workflow de GitHub Actions.
 
@@ -513,7 +513,7 @@ Correo enviado con:
 {
   from: RESEND_FROM_EMAIL,
   to: normalizedEmail,
-  subject: 'Confirma tu suscripción a El Panorama',
+  subject: 'Confirma tu suscripción a El Panoramax',
   html,
   text,
 }
@@ -528,7 +528,7 @@ RESEND_FROM_EMAIL
 Remitente:
 
 - `RESEND_FROM_EMAIL`.
-- Puede ser `correo@dominio.es` o `El Panorama <correo@dominio.es>`.
+- Puede ser `correo@dominio.es` o `El Panoramax <correo@dominio.es>`.
 - No hay `RESEND_FROM_NAME` separado.
 - No hay `replyTo`.
 - No hay CC/BCC.
@@ -543,7 +543,7 @@ Remitente:
 Contenido texto plano actual:
 
 ```text
-Has solicitado recibir la newsletter de El Panorama.
+Has solicitado recibir la newsletter de El Panoramax.
 
 Confirma tu suscripción abriendo este enlace:
 [URL de confirmación]
@@ -555,7 +555,7 @@ Si no has solicitado esta suscripción, puedes ignorar este correo.
 Contenido HTML actual:
 
 ```html
-<p>Has solicitado recibir la newsletter de El Panorama.</p>
+<p>Has solicitado recibir la newsletter de El Panoramax.</p>
 <p><a href="[URL escapada]">Confirmar suscripción</a></p>
 <p>Este enlace caduca en N segundos.</p>
 <p>Si no has solicitado esta suscripción, puedes ignorar este correo.</p>
@@ -731,7 +731,7 @@ Renderizador `renderConfirmationPage`.
   <body>
     <main>
       <h1>Suscripción confirmada</h1>
-      <p role="status">Tu suscripción a El Panorama se ha confirmado correctamente</p>
+      <p role="status">Tu suscripción a El Panoramax se ha confirmado correctamente</p>
     </main>
   </body>
 </html>
@@ -740,7 +740,7 @@ Renderizador `renderConfirmationPage`.
 Mensaje exacto solicitado:
 
 ```text
-Tu suscripción a El Panorama se ha confirmado correctamente
+Tu suscripción a El Panoramax se ha confirmado correctamente
 ```
 
 - No tiene punto final.
@@ -969,7 +969,7 @@ GET /confirm?token=...
 |---|---|---|---|
 | `RESEND_API_KEY` | Cloudflare secret; GitHub Actions `RESEND_API_KEY` | Sí | API key server-side de Resend |
 | `RESEND_AUDIENCE_ID` | Cloudflare secret; GitHub Actions `RESEND_AUDIENCE_ID` | Sí | Audience/Segment id; pasado como `audienceId` legacy |
-| `RESEND_FROM_EMAIL` | Cloudflare secret; GitHub Actions `RESEND_FROM_EMAIL` | Sí | `from`, p. ej. `El Panorama <newsletter@tu-dominio.es>` |
+| `RESEND_FROM_EMAIL` | Cloudflare secret; GitHub Actions `RESEND_FROM_EMAIL` | Sí | `from`, p. ej. `El Panoramax <newsletter@tu-dominio.es>` |
 | `NEWSLETTER_CONFIRMATION_SECRET` | Cloudflare secret; GitHub Actions `NEWSLETTER_CONFIRMATION_SECRET` | Sí | Clave secreta HMAC-SHA256; generar valor aleatorio robusto; no reutilizar `RESEND_API_KEY` |
 | `CLOUDFLARE_API_TOKEN` | GitHub Actions secret; local si se usa Wrangler | Sí para despliegue | Autenticación Cloudflare; no es env del worker |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secret; local si se usa Wrangler | Sí para despliegue | Cuenta Cloudflare; no es env del worker |
@@ -1007,7 +1007,7 @@ VITE_CONDITIONS_URL=https://alfesito.github.io/El-Panorama/condiciones
 
 RESEND_API_KEY=...
 RESEND_AUDIENCE_ID=...
-RESEND_FROM_EMAIL=El Panorama <newsletter@tu-dominio.es>
+RESEND_FROM_EMAIL=El Panoramax <newsletter@tu-dominio.es>
 NEWSLETTER_CONFIRMATION_SECRET=...
 CLOUDFLARE_API_TOKEN=...
 CLOUDFLARE_ACCOUNT_ID=...
@@ -1413,13 +1413,13 @@ npx wrangler secret list --env-file ../.env
 7. **Verificar dominio propio en Resend.**
    - Ejemplo conceptual `newsletter@tu-dominio.es`.
    - No usar `onboarding@resend.dev` para destinatarios arbitrarios.
-   - No asumir que `El Panorama <...>` verifica el dominio.
+   - No asumir que `El Panoramax <...>` verifica el dominio.
    - Añadir registros DNS solicitados por Resend.
    - **SPF**.
    - **DKIM**.
    - **DMARC**, recomendable.
    - Confirmar remitente autorizado.
-8. Reemplazar `RESEND_FROM_EMAIL=El Panorama <onboarding@resend.dev>`, si es el valor actual, por sender verificado. **No incluir valores reales en commits.**
+8. Reemplazar `RESEND_FROM_EMAIL=El Panoramax <onboarding@resend.dev>`, si es el valor actual, por sender verificado. **No incluir valores reales en commits.**
 9. Confirmar `ALLOWED_ORIGIN` contiene `https://alfesito.github.io`.
    - No incluir path `/El-Panorama`.
    - Añadir `http://localhost:5173` solo para desarrollo.
@@ -1440,7 +1440,7 @@ npx wrangler secret list --env-file ../.env
 19. Confirmar que **no** se ha creado contacto antes del click.
 20. Pulsar enlace.
 21. Confirmar `GET /confirm` `200`.
-22. Confirmar mensaje exacto **“Tu suscripción a El Panorama se ha confirmado correctamente”**.
+22. Confirmar mensaje exacto **“Tu suscripción a El Panoramax se ha confirmado correctamente”**.
 23. Confirmar contacto en Resend `unsubscribed=false`.
 24. Confirmar audience/segmento correcto.
 25. Repetir click para verificar idempotencia.
@@ -1645,7 +1645,7 @@ npx wrangler secret list --env-file ../.env
 12. Revisar propiedad `properties`.
 13. Revisar `List-Unsubscribe` / one-click unsubscribe.
 14. Revisar `replyTo`.
-15. Revisar `from` name `El Panorama`.
+15. Revisar `from` name `El Panoramax`.
 16. Revisar `RESEND_FROM_EMAIL`.
 17. Revisar verified domain.
 18. Revisar sender authentication SPF/DKIM/DMARC.
@@ -1678,7 +1678,7 @@ npx wrangler secret list --env-file ../.env
 
 ### P1. Final web page improvements
 
-1. Añadir enlace volver a **El Panorama**.
+1. Añadir enlace volver a **El Panoramax**.
 2. Añadir enlace `VITE_CONDITIONS_URL`, privacy, preferences.
 3. Añadir enlace de baja.
 4. Añadir confirmación de qué contacto se ha confirmado, pero no mostrar correo si no hace falta.
@@ -1862,7 +1862,7 @@ Pendiente si se requiere la promesa “Recibir newsletter”:
 - No hay `unsubscribe`.
 - No hay diario.
 - `RESEND_FROM_EMAIL`, `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `NEWSLETTER_CONFIRMATION_SECRET`, `PUBLIC_WORKER_URL`, `CONFIRMATION_TTL_SECONDS`, `ALLOWED_ORIGIN`, `VITE_NEWSLETTER_API_URL`, `VITE_CONDITIONS_URL`.
-- `RESEND_FROM_EMAIL=El Panorama <onboarding@resend.dev>`, si es el valor actual, no permite envío general en producción.
+- `RESEND_FROM_EMAIL=El Panoramax <onboarding@resend.dev>`, si es el valor actual, no permite envío general en producción.
 - `PUBLIC_WORKER_URL` no está inyectado por el workflow de GitHub.
 - `CONFIRMATION_TTL_SECONDS` no está inyectado por el workflow de GitHub.
 - `ALLOWED_ORIGIN` no está inyectado por el workflow de GitHub; usa `wrangler.toml`.
@@ -1920,7 +1920,7 @@ Correo inicial + condiciones
 El contacto no se crea en `POST /subscribe`. El mensaje de confirmación final es exactamente:
 
 ```text
-Tu suscripción a El Panorama se ha confirmado correctamente
+Tu suscripción a El Panoramax se ha confirmado correctamente
 ```
 
 Para convertirlo en funcionalidad lista hay que completar **despliegue + secrets + sender verificado + prueba real**. Las mejoras más relevantes son **rate limiting, one-time tokens / `jti`, replay protection, scanner-resistant `GET` + `POST`, evidencia permanente de consentimiento + `conditionsVersion`, unsubscribe / preferences, monitoring, concurrencia atómica, rotación de secrets, envío diario y testing e2e**.

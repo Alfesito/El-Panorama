@@ -10,7 +10,7 @@ const ORIGIN = 'https://alfesito.github.io';
 const CONFIRMATION_SECRET = 'test-confirmation-secret';
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const SUCCESS_MESSAGE =
-  'Tu suscripción a El Panorama se ha confirmado correctamente';
+  'Tu suscripción a El Panoramax se ha confirmado correctamente';
 
 const env = {
   ALLOWED_ORIGIN: ORIGIN,
@@ -216,7 +216,7 @@ test('POST /subscribe sends a confirmation email but does not create a contact',
 
   assert.equal(email.from, env.RESEND_FROM_EMAIL);
   assert.equal(email.to, 'persona@example.com');
-  assert.equal(email.subject, 'Confirma tu suscripción a El Panorama');
+  assert.equal(email.subject, 'Confirma tu suscripción a El Panoramax');
   assert.ok(email.html.includes('Confirmar suscripción'));
   assert.ok(email.text.includes('Confirmar') || email.text.includes('Confirma'));
 

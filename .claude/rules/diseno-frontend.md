@@ -4,7 +4,7 @@ paths:
   - "src/**/*.css"
 ---
 
-# Pautas de diseño del frontend de El Panorama
+# Pautas de diseño del frontend de El Panoramax
 
 Estas pautas complementan `AGENTS.md`: allí está el contexto técnico y el flujo de datos. Este documento guía decisiones visuales y de interacción.
 

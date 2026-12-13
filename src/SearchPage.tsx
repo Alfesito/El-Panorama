@@ -276,7 +276,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
               alt=""
               aria-hidden="true"
             />
-            <h1>El Panorama</h1>
+            <h1>El Panoramax</h1>
           </div>
 
           <nav className="tabs-container" aria-label="Secciones">

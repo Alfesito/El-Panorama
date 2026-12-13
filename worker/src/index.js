@@ -5,7 +5,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 24 * 60 * 60;
 const CONFIRMATION_SUCCESS_MESSAGE =
-  'Tu suscripción a El Panorama se ha confirmado correctamente';
+  'Tu suscripción a El Panoramax se ha confirmado correctamente';
 
 function jsonResponse(body, status, headers) {
   return Response.json(body, { status, headers });
@@ -288,7 +288,7 @@ function confirmationEmail(confirmationUrl, expiresInSeconds) {
   const expirationText = `Este enlace caduca en ${expiresInSeconds} segundo${expiresInSeconds === 1 ? '' : 's'}.`;
 
   const text = [
-    'Has solicitado recibir la newsletter diaria de El Panorama.',
+    'Has solicitado recibir la newsletter diaria de El Panoramax.',
     '',
     'Confirma tu suscripción abriendo este enlace:',
     confirmationUrl,
@@ -298,7 +298,7 @@ function confirmationEmail(confirmationUrl, expiresInSeconds) {
   ].join('\n');
 
   const html = `
-    <p>Has solicitado recibir la newsletter diaria de El Panorama.</p>
+    <p>Has solicitado recibir la newsletter diaria de El Panoramax.</p>
     <p><a href="${escapeHtml(confirmationUrl)}">Confirmar suscripción</a></p>
     <p>${escapeHtml(expirationText)}</p>
     <p>Si no has solicitado esta suscripción, puedes ignorar este correo.</p>
@@ -400,7 +400,7 @@ async function handleSubscribe(request, env, headers) {
     const { error } = await resend.emails.send({
       from: trimmedEnv(env, 'RESEND_FROM_EMAIL'),
       to: normalizedEmail,
-      subject: 'Confirma tu suscripción a El Panorama',
+      subject: 'Confirma tu suscripción a El Panoramax',
       html: emailContent.html,
       text: emailContent.text,
     });

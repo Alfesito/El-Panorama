@@ -1,4 +1,4 @@
-# Guía de formato editorial para El Panorama
+# Guía de formato editorial para El Panoramax
 
 Esta guía define una dirección visual para presentar noticias, tendencias y análisis con una jerarquía clara y una lectura cómoda.
 
@@ -33,7 +33,7 @@ Esta guía define una dirección visual para presentar noticias, tendencias y an
 - No añadas pies visibles bajo las fotografías de las noticias.
 - Recorta las imágenes de forma consistente y usa carga diferida para las que quedan fuera de la primera pantalla.
 
-## Adaptación a El Panorama
+## Adaptación a El Panoramax
 
 - La portada puede destacar la noticia más reciente y colocar debajo titulares de otros medios para facilitar el recorrido entre coberturas.
 - Sustituye módulos de contenido que no pertenezcan al producto por tendencias y temas con noticias relacionadas.

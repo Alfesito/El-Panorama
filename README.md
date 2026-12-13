@@ -1,4 +1,4 @@
-# El Panorama
+# El Panoramax
 
 Frontend de noticias construido con React, TypeScript y Vite. Muestra noticias y tendencias del repositorio `ES-News-Topics`, permite buscar por texto o tendencia y presenta análisis históricos generados por el proyecto Python.
 
