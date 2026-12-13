@@ -15,7 +15,7 @@ La funcionalidad se llama **“Recibir newsletter”** y forma parte de la cabec
 
 > Tu suscripción a El Panoramax se ha confirmado correctamente
 
-La implementación incluye formulario accesible, validación en navegador y servidor, tokens HMAC-SHA256 con expiración y purpose, correo de confirmación, ruta `/confirm`, integración con Resend, páginas de éxito y error, CORS, despliegue en Cloudflare Workers y workflow de GitHub Actions.
+La implementación incluye formulario accesible, validación en navegador y servidor (incluyendo honeypot y tiempo mínimo de envío), tokens HMAC-SHA256 con expiración y purpose, correo de confirmación, ruta `/confirm`, integración con Resend, páginas de éxito y error, CORS, límite anti-abuso por correo (1 solicitud/24 h) con Cloudflare KV, despliegue en Cloudflare Workers y workflow de GitHub Actions.
 
 **No significa todavía que la funcionalidad esté activa en producción.** Para que funcione con usuarios reales hay que:
 
@@ -48,7 +48,7 @@ No se ha verificado en esta documentación un envío real, una recepción real, 
 | Contacto `unsubscribed` | Reactivación con `unsubscribed: false` |
 | Página final | Implementada; texto exacto solicitado |
 | Replay de un solo uso | **No implementado** |
-| Rate limiting | **No implementado** |
+| Rate limiting (por email, 1/24 h con KV) | **Implementado parcialmente** (falta por IP, ráfagas y endurecimiento) |
 | Evidencia permanente de consentimiento | **No implementada** |
 | Versión de condiciones aceptadas | **No implementada** |
 | Envío diario de la newsletter | **No implementado** |
@@ -85,8 +85,8 @@ Directorio: `src/newsletter/worker/`
 | Archivo | Responsabilidad |
 |---|---|
 | `src/index.js` | CORS, `/subscribe`, `/confirm`, token HMAC, correo Resend, contacto Resend, páginas HTML y errores |
-| `test/index.test.js` | Pruebas unitarias con Resend simulado; 29 pruebas en el estado actual |
-| `wrangler.toml` | Worker `newsletter-api`, `src/index.js`, `compatibility_date`, `ALLOWED_ORIGIN` |
+| `test/index.test.js` | Pruebas unitarias con Resend simulado; 30 pruebas en el estado actual |
+| `wrangler.toml` | Worker `newsletter-api`, `src/index.js`, `compatibility_date`, `ALLOWED_ORIGIN`, binding KV `NEWSLETTER_RATE_LIMIT_KV` |
 | `package.json` | Dependencia `resend`, script `npm test` |
 | `.gitignore` | Excluye `.env`, `.dev.vars`, `.wrangler`, etc. |
 
@@ -324,9 +324,13 @@ Body:
 {
   "email": "persona@example.com",
   "consent": true,
-  "source": "home"
+  "source": "home",
+  "website": "",
+  "formStartedAt": 1730000000000
 }
 ```
+
+`website` es un campo honeypot (debe ir vacío) y `formStartedAt` es la marca de tiempo cliente para la comprobación de tiempo mínimo de envío; el servidor puede devolver una respuesta de éxito silenciosa si detecta comportamiento de bot.
 
 Propiedades del body en `NewsletterSubmission`:
 
@@ -364,7 +368,7 @@ No se ha podido completar la suscripción. Inténtalo de nuevo.
 - `Origin` ausente se permite para clientes no navegador.
 - Si `Origin` existe, debe estar en `ALLOWED_ORIGIN`.
 - `ALLOWED_ORIGIN` es lista separada por comas.
-- Valor actual en `wrangler.toml`: `https://alfesito.github.io`.
+- Valor actual en `wrangler.toml`: `https://elpanoramax.com`.
 - La app puede estar bajo `/El-Panorama/`; `Origin` no incluye el path, por lo que `https://alfesito.github.io` basta.
 - `Access-Control-Allow-Methods`: `POST, OPTIONS`.
 - `Access-Control-Allow-Headers`: `Content-Type`.
@@ -907,12 +911,15 @@ Response `200`:
 { "error": "Invalid request" }
 { "error": "Invalid email" }
 { "error": "Consent required" }
+{ "error": "Too many requests" }
 { "error": "Origin not allowed" }
 { "error": "Method not allowed" }
 { "error": "Newsletter service is not configured" }
 { "error": "Confirmation email failed" }
 { "error": "Internal server error" }
 ```
+
+`429 Too many requests` puede incluir `Retry-After` (segundos) y se aplica al límite por correo (1 solicitud/24 h con KV).
 
 No hay error JSON `Subscription failed` en la versión actual. No hay `{ "success": false }`; los errores usan `{ "error": "..." }`.
 
@@ -980,7 +987,7 @@ GET /confirm?token=...
 - Lista separada por comas.
 - Actual `https://alfesito.github.io`.
 - Debe incluir origen scheme + host + port, no path.
-- Producción GitHub Pages actual `https://alfesito.github.io`.
+- Origen de producción actual `https://elpanoramax.com`.
 - App path `/El-Panorama` no se incluye en `Origin`.
 - Local `http://localhost:5173` debe añadirse para probar `/subscribe`.
 - No se incluye `https://alfesito.github.io/El-Panorama` porque `Origin` no lleva path.
@@ -1016,7 +1023,7 @@ CONFIRMATION_TTL_SECONDS=86400
 ALLOWED_ORIGIN=https://alfesito.github.io,http://localhost:5173
 ```
 
-`ALLOWED_ORIGIN` no se lee de `.env` por Vite; se pasa a Wrangler/Cloudflare o se edita `src/newsletter/worker/wrangler.toml`. `PUBLIC_WORKER_URL`, `CONFIRMATION_TTL_SECONDS`, `RESEND_*`, `NEWSLETTER_*`, `CLOUDFLARE_*` no son `VITE_*`. `.env` local no configura automáticamente GitHub Actions, Cloudflare Pages ni secrets remotos.
+`ALLOWED_ORIGIN` no se lee de `.env` por Vite; se pasa a Wrangler/Cloudflare o se edita `src/newsletter/worker/wrangler.toml`. `NEWSLETTER_RATE_LIMIT_KV` requiere un namespace KV creado en Cloudflare y su `id` configurado en `wrangler.toml`. `PUBLIC_WORKER_URL`, `CONFIRMATION_TTL_SECONDS`, `RESEND_*`, `NEWSLETTER_*`, `CLOUDFLARE_*` no son `VITE_*`. `.env` local no configura automáticamente GitHub Actions, Cloudflare Pages ni secrets remotos.
 
 Para inspeccionar secrets sin mostrar valores:
 
@@ -1152,7 +1159,7 @@ Correo:
 
 ### Limitaciones / pendientes
 
-- **Rate limiting no implementado.** Sin él, una persona puede pedir muchos correos, repetir `/confirm`, enumerar respuestas en contextos específicos o abusar del servicio. `GET /confirm` con token inválido no llama a Resend, pero sí permite peticiones repetidas. `POST /subscribe` puede disparar muchos emails.
+- **Rate limiting parcialmente implementado.** En `POST /subscribe` hay límite por correo normalizado: **1 solicitud cada 24 h** con Cloudflare KV (`NEWSLETTER_RATE_LIMIT_KV`). Excederlo devuelve `429 Too many requests` con `Retry-After`. No hay límite por IP ni límites específicos en `GET /confirm`; aún es posible repetir confirmaciones inválidas/expiradas según el flujo actual.
 - **Single-use no implementado.** No hay `jti`, nonce, KV/D1/Durable Objects, invalidación, consumo atómico ni registro de tokens usados.
 - **Replay protection no implementado.** Dentro de `exp`, la firma sigue siendo válida. La idempotencia solo evita algunos efectos duplicados, no todos los escenarios de replay.
 - **Concurrency no implementado.** Dos `/confirm` simultáneos pueden hacer `get` antes de que el otro haya `create`; un `create` duplicado puede fallar. No hay locking atómico.
@@ -1271,7 +1278,7 @@ cd src/newsletter/worker
 npm test
 ```
 
-Estado verificado: **29 pruebas, 29 pasan**.
+Estado verificado: **30 pruebas, 30 pasan**.
 
 Cobertura actual:
 
@@ -1290,6 +1297,7 @@ Cobertura actual:
 - `RESEND_AUDIENCE_ID`.
 - `RESEND_FROM_EMAIL`.
 - `NEWSLETTER_CONFIRMATION_SECRET`.
+- límite por email (1/24 h) en `POST /subscribe` con KV simulado en tests;
 - `POST /subscribe` no crea contacto.
 - `POST /subscribe` envía correo.
 - `from`, `to`, `subject`, `html`, `text`.
@@ -1395,22 +1403,23 @@ npx wrangler secret list --env-file ../../../.env
 ### P0. Requisitos imprescindibles
 
 1. **Desplegar worker actualizado** a Cloudflare, no solo tenerlo en Git.
-2. Configurar en Cloudflare secrets:
+2. Crear en Cloudflare un namespace **KV** (por ejemplo `newsletter-rate-limit`) y configurar en `src/newsletter/worker/wrangler.toml` el `id` de `[[kv_namespaces]]` con `binding = "NEWSLETTER_RATE_LIMIT_KV"`.
+3. Configurar en Cloudflare secrets:
    - `RESEND_API_KEY`
    - `RESEND_AUDIENCE_ID`
    - `RESEND_FROM_EMAIL`
    - `NEWSLETTER_CONFIRMATION_SECRET`
-3. Confirmar que GitHub Actions secrets tienen los mismos valores correctos:
+4. Confirmar que GitHub Actions secrets tienen los mismos valores correctos:
    - `RESEND_API_KEY`
    - `RESEND_AUDIENCE_ID`
    - `RESEND_FROM_EMAIL`
    - `NEWSLETTER_CONFIRMATION_SECRET`
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-4. Confirmar workflow `Deploy Newsletter API` ejecutado correctamente.
-5. Confirmar `RESEND_API_KEY` válido y permisos de **sending emails** + **contacts**.
-6. Confirmar `RESEND_AUDIENCE_ID`: audiencia o segmento existente y correcto; verificar `audienceId` legacy vs `segments`.
-7. **Verificar dominio propio en Resend.**
+5. Confirmar workflow `Deploy Newsletter API` ejecutado correctamente.
+6. Confirmar `RESEND_API_KEY` válido y permisos de **sending emails** + **contacts**.
+7. Confirmar `RESEND_AUDIENCE_ID`: audiencia o segmento existente y correcto; verificar `audienceId` legacy vs `segments`.
+8. **Verificar dominio propio en Resend.**
    - Ejemplo conceptual `newsletter@tu-dominio.es`.
    - No usar `onboarding@resend.dev` para destinatarios arbitrarios.
    - No asumir que `El Panoramax <...>` verifica el dominio.
@@ -1419,35 +1428,35 @@ npx wrangler secret list --env-file ../../../.env
    - **DKIM**.
    - **DMARC**, recomendable.
    - Confirmar remitente autorizado.
-8. Reemplazar `RESEND_FROM_EMAIL=El Panoramax <onboarding@resend.dev>`, si es el valor actual, por sender verificado. **No incluir valores reales en commits.**
-9. Confirmar `ALLOWED_ORIGIN` contiene `https://alfesito.github.io`.
+9. Reemplazar `RESEND_FROM_EMAIL=El Panoramax <onboarding@resend.dev>`, si es el valor actual, por sender verificado. **No incluir valores reales en commits.**
+10. Confirmar `ALLOWED_ORIGIN` contiene `https://alfesito.github.io`.
    - No incluir path `/El-Panorama`.
    - Añadir `http://localhost:5173` solo para desarrollo.
    - Confirmar que el Origin real del sitio coincide exactamente scheme + host.
-10. Confirmar `VITE_NEWSLETTER_API_URL` apunta a:
+11. Confirmar `VITE_NEWSLETTER_API_URL` apunta a:
     ```text
     https://newsletter-api.el-panorama-noticias.workers.dev/subscribe
     ```
     no a `/`, `/confirm`, otro dominio o URL antigua.
-11. Confirmar `PUBLIC_WORKER_URL`, si se define, apunta al origen correcto `https://newsletter-api.el-panorama-noticias.workers.dev`, no a `/subscribe`.
-12. Reconstruir y redesplegar frontend GitHub Pages si se cambia `VITE_*`.
-13. Probar desde GitHub Pages, no desde local, si `ALLOWED_ORIGIN` no incluye local.
-14. Usar una bandeja independiente de prueba.
-15. Enviar formulario real con correo de prueba + condiciones.
-16. Confirmar `POST /subscribe` `200 status=confirmation_required`.
-17. Confirmar correo recibido.
-18. Confirmar remitente, asunto, HTML, texto, enlace y caducidad.
-19. Confirmar que **no** se ha creado contacto antes del click.
-20. Pulsar enlace.
-21. Confirmar `GET /confirm` `200`.
-22. Confirmar mensaje exacto **“Tu suscripción a El Panoramax se ha confirmado correctamente”**.
-23. Confirmar contacto en Resend `unsubscribed=false`.
-24. Confirmar audience/segmento correcto.
-25. Repetir click para verificar idempotencia.
-26. Probar correo ya `unsubscribed` si se quiere verificar reactivación.
-27. Probar token inválido, token manipulado, token expirado, purpose incorrecto, purpose/firma generada con otro secret, token reutilizado y token antes/después de `exp`.
-28. Revisar logs Cloudflare y Resend sin imprimir secretos.
-29. Revisar `Response body` + `status` en Network si hay error.
+12. Confirmar `PUBLIC_WORKER_URL`, si se define, apunta al origen correcto `https://newsletter-api.el-panorama-noticias.workers.dev`, no a `/subscribe`.
+13. Reconstruir y redesplegar frontend GitHub Pages si se cambia `VITE_*`.
+14. Probar desde GitHub Pages, no desde local, si `ALLOWED_ORIGIN` no incluye local.
+15. Usar una bandeja independiente de prueba.
+16. Enviar formulario real con correo de prueba + condiciones.
+17. Confirmar `POST /subscribe` `200 status=confirmation_required`.
+18. Confirmar correo recibido.
+19. Confirmar remitente, asunto, HTML, texto, enlace y caducidad.
+20. Confirmar que **no** se ha creado contacto antes del click.
+21. Pulsar enlace.
+22. Confirmar `GET /confirm` `200`.
+23. Confirmar mensaje exacto **“Tu suscripción a El Panoramax se ha confirmado correctamente”**.
+24. Confirmar contacto en Resend `unsubscribed=false`.
+25. Confirmar audience/segmento correcto.
+26. Repetir click para verificar idempotencia.
+27. Probar correo ya `unsubscribed` si se quiere verificar reactivación.
+28. Probar token inválido, token manipulado, token expirado, purpose incorrecto, purpose/firma generada con otro secret, token reutilizado y token antes/después de `exp`.
+29. Revisar logs Cloudflare y Resend sin imprimir secretos.
+30. Revisar `Response body` + `status` en Network si hay error.
 
 ### P0. Mensajes de error mejorables
 
@@ -1855,8 +1864,8 @@ Pendiente si se requiere la promesa “Recibir newsletter”:
 - No hay `source` en contacto.
 - No hay `iat`, `jti`, `kid`, `iss`, `aud`.
 - No hay replay protection.
-- No hay rate limiting.
-- No hay `Retry-After`.
+- Hay rate limiting por email (1/24 h con KV), pero **no** por IP ni en `GET /confirm`.
+- `Retry-After` se devuelve en `429` de `POST /subscribe` cuando aplica.
 - No hay retry.
 - No hay persistent audit.
 - No hay `unsubscribe`.
@@ -1923,4 +1932,4 @@ El contacto no se crea en `POST /subscribe`. El mensaje de confirmación final e
 Tu suscripción a El Panoramax se ha confirmado correctamente
 ```
 
-Para convertirlo en funcionalidad lista hay que completar **despliegue + secrets + sender verificado + prueba real**. Las mejoras más relevantes son **rate limiting, one-time tokens / `jti`, replay protection, scanner-resistant `GET` + `POST`, evidencia permanente de consentimiento + `conditionsVersion`, unsubscribe / preferences, monitoring, concurrencia atómica, rotación de secrets, envío diario y testing e2e**.
+Para convertirlo en funcionalidad lista hay que completar **despliegue + secrets + sender verificado + prueba real** (incluyendo crear y configurar el KV `NEWSLETTER_RATE_LIMIT_KV`). Las mejoras más relevantes pendientes son **rate limiting por IP y endurecimiento en `GET /confirm`, one-time tokens / `jti`, replay protection, scanner-resistant `GET` + `POST`, evidencia permanente de consentimiento + `conditionsVersion`, unsubscribe / preferences, monitoring, concurrencia atómica, rotación de secrets, envío diario y testing e2e**.
