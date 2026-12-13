@@ -6,7 +6,6 @@ export type NewsletterSubmission = {
   source: 'home';
   website?: string;
   formStartedAt?: number;
-  turnstileToken?: string;
 };
 
 export class NewsletterUnavailableError extends Error {
@@ -23,7 +22,7 @@ export class NewsletterUnavailableError extends Error {
 export async function subscribeToNewsletter(
   email: string,
   consent: boolean,
-  options?: { website?: string; formStartedAt?: number; turnstileToken?: string },
+  options?: { website?: string; formStartedAt?: number },
 ): Promise<void> {
   const normalizedEmail = normalizeEmail(email);
 
@@ -56,10 +55,6 @@ export async function subscribeToNewsletter(
   if (typeof options?.formStartedAt === 'number' && Number.isFinite(options.formStartedAt)) {
     submission.formStartedAt = options.formStartedAt;
   }
-  if (options?.turnstileToken && options.turnstileToken.trim()) {
-    submission.turnstileToken = options.turnstileToken.trim();
-  }
-
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {

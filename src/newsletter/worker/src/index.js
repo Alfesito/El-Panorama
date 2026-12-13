@@ -4,7 +4,6 @@ const EMAIL_MAX_LENGTH = 320;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 24 * 60 * 60;
-const TURNSTILE_ACTION = 'newsletter_subscribe';
 const CONFIRMATION_SUCCESS_MESSAGE =
   'Tu suscripción a El Panoramax se ha confirmado correctamente';
 
@@ -84,13 +83,6 @@ function trimmedEnv(env, key) {
 
 function missingRequiredConfiguration(env, keys) {
   return keys.filter((key) => !trimmedEnv(env, key));
-}
-
-function allowedTurnstileHostnames(env) {
-  return (trimmedEnv(env, 'TURNSTILE_ALLOWED_HOSTNAMES') || 'elpanoramax.com')
-    .split(',')
-    .map((hostname) => hostname.trim().toLowerCase())
-    .filter(Boolean);
 }
 
 function confirmationTtlSeconds(env) {
@@ -390,43 +382,6 @@ async function handleSubscribe(request, env, headers) {
       if (elapsed >= 0 && elapsed < MIN_SUBMIT_MS) {
         return jsonResponse({ success: true, status: 'confirmation_required' }, 200, headers);
       }
-    }
-  }
-
-  // Turnstile verification (if configured)
-  const turnstileSecret = trimmedEnv(env, 'TURNSTILE_SECRET_KEY');
-  if (turnstileSecret) {
-    const token = typeof payload.turnstileToken === 'string' ? payload.turnstileToken.trim() : '';
-    if (!token) {
-      return jsonResponse({ error: 'Security verification required' }, 400, headers);
-    }
-    try {
-      const formData = new FormData();
-      formData.append('secret', turnstileSecret);
-      formData.append('response', token);
-      const cfIp = request.headers.get('CF-Connecting-IP');
-      if (cfIp) formData.append('remoteip', cfIp);
-      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        body: formData,
-      });
-      const verifyJson = await verifyRes.json();
-      const verifiedHostname = typeof verifyJson?.hostname === 'string'
-        ? verifyJson.hostname.trim().toLowerCase()
-        : '';
-      const verifiedAction = typeof verifyJson?.action === 'string'
-        ? verifyJson.action.trim()
-        : '';
-      if (
-        !verifyJson ||
-        verifyJson.success !== true ||
-        verifiedAction !== TURNSTILE_ACTION ||
-        !allowedTurnstileHostnames(env).includes(verifiedHostname)
-      ) {
-        return jsonResponse({ error: 'Security verification failed' }, 400, headers);
-      }
-    } catch {
-      return jsonResponse({ error: 'Security verification failed' }, 400, headers);
     }
   }
 
