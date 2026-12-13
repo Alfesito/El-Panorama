@@ -16,7 +16,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  min-height: 40vh;
   font-size: 18px;
   color: #2a2a2a;
 }

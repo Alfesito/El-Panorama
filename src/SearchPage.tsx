@@ -3,15 +3,48 @@ import './SearchPage.css';
 import WebViewPage from './WebViewPage';
 import AnalysisCard from './AnalysisCard';
 import NewsletterDialog from './newsletter/NewsletterDialog';
+import ErrorPage from './Error';
 import type { NewsItem, TrendsItem } from './types';
 
 type SearchPageProps = {
   items: NewsItem[];
   trends?: TrendsItem[];
+  newsLoading?: boolean;
+  newsError?: string | null;
 };
+
+type Route =
+  | { view: 'analysis'; analysisId: string | null }
+  | { view: 'news' };
 
 const INITIAL_NEWS_COUNT = 20;
 const NEWS_BATCH_SIZE = 10;
+
+function parseRoute(hash: string): Route {
+  const value = hash.replace(/^#\/?/, '').trim();
+  if (value.startsWith('noticias')) {
+    return { view: 'news' };
+  }
+
+  if (value.startsWith('analisis')) {
+    const [, rawId] = value.split('/');
+    if (!rawId) return { view: 'analysis', analysisId: null };
+    try {
+      return { view: 'analysis', analysisId: decodeURIComponent(rawId) };
+    } catch {
+      return { view: 'analysis', analysisId: rawId };
+    }
+  }
+
+  // Por defecto se muestra la pestaña de análisis.
+  return { view: 'analysis', analysisId: null };
+}
+
+function routeToHash(route: Route): string {
+  if (route.view === 'news') return '#/noticias';
+  if (route.analysisId) return `#/analisis/${encodeURIComponent(route.analysisId)}`;
+  return '#/analisis';
+}
 
 const normalizeText = (text: string): string => text
   .toLowerCase()
@@ -81,7 +114,7 @@ function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsIt
   return ordered;
 }
 
-export default function SearchPage({ items, trends }: SearchPageProps) {
+export default function SearchPage({ items, trends, newsLoading = false, newsError = null }: SearchPageProps) {
   const [query, setQuery] = useState('');
   const [selectedNewspaper, setSelectedNewspaper] = useState<string | null>(null);
   const prioritizedItems = useMemo(() => prioritizeNewsByTopic(items, trends), [items, trends]);
@@ -98,9 +131,10 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
   const [finaldata, setFinaldata] = useState<NewsItem[]>(prioritizedItems);
   const [visibleCount, setVisibleCount] = useState(INITIAL_NEWS_COUNT);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
-  const [showAnalysis, setShowAnalysis] = useState(false);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const showAnalysis = route.view === 'analysis';
 
   const visibleItems = finaldata.slice(0, visibleCount);
 
@@ -115,6 +149,28 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
   }, [showSearch]);
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(parseRoute(window.location.hash));
+    window.addEventListener('hashchange', syncRoute);
+
+    const canonical = routeToHash(parseRoute(window.location.hash));
+    if (window.location.hash !== canonical) {
+      window.history.replaceState(null, '', canonical);
+      setRoute(parseRoute(canonical));
+    }
+
+    return () => window.removeEventListener('hashchange', syncRoute);
+  }, []);
+
+  const navigate = (nextRoute: Route) => {
+    const hash = routeToHash(nextRoute);
+    if (window.location.hash === hash) {
+      setRoute(nextRoute);
+      return;
+    }
+    window.location.hash = hash;
+  };
 
   const filterItems = (searchText: string, newspaper = selectedNewspaper): NewsItem[] => {
     const searchWords = searchText.trim().split(/\s+/).map(normalizeText).filter(Boolean);
@@ -224,23 +280,23 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
           </div>
 
           <nav className="tabs-container" aria-label="Secciones">
-            <button 
+            <button
               type="button"
               className={`tab-btn ${!showAnalysis ? 'active' : ''}`}
               aria-pressed={!showAnalysis}
               onClick={() => {
-                setShowAnalysis(false);
+                navigate({ view: 'news' });
                 setShowSearch(false);
               }}
             >
               Noticias
             </button>
-            <button 
+            <button
               type="button"
               className={`tab-btn ${showAnalysis ? 'active' : ''}`}
               aria-pressed={showAnalysis}
               onClick={() => {
-                setShowAnalysis(true);
+                navigate({ view: 'analysis', analysisId: null });
                 setShowSearch(false);
               }}
             >
@@ -283,7 +339,17 @@ export default function SearchPage({ items, trends }: SearchPageProps) {
         </header>
 
         {showAnalysis ? (
-          <AnalysisCard />
+          <AnalysisCard
+            selectedId={route.view === 'analysis' ? route.analysisId : null}
+            onSelect={(id) => navigate({ view: 'analysis', analysisId: id })}
+            onBack={() => navigate({ view: 'analysis', analysisId: null })}
+          />
+        ) : newsLoading ? (
+          <div className="loading-container" role="status" aria-live="polite">
+            <p>🔄 Cargando noticias...</p>
+          </div>
+        ) : newsError ? (
+          <ErrorPage error={{ description: newsError }} />
         ) : (
           <>
             <section className="media-strip" aria-labelledby="media-heading">

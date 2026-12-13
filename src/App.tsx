@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import mockdata from './config/json/merged_json.json';
 import './App.css';
-import ErrorPage from './Error';
 import CONFIG from './config/config';
 import SearchPage from './SearchPage';
 import type { NewsItem, TrendsItem } from './types';
@@ -148,25 +147,18 @@ function App() {
     void Promise.all([downloadData(), downloadTrends()]);
   }, []);
 
-  // Las tendencias son complementarias: no bloquean el primer render de noticias.
-  const loading = loadingNews;
+  // La carga de noticias no bloquea la página: el análisis se renderiza de forma independiente.
   const hasNewsError = 'e' in dataState;
   const hasTrendsError = 'e' in trendsState;
 
   return (
     <>
-      {loading ? (
-        <div className="loading-container">
-          <p>🔄 Cargando noticias...</p>
-        </div>
-      ) : hasNewsError ? (
-        <ErrorPage error={dataState.e} />
-      ) : (
-        <SearchPage 
-          items={dataState.data} 
-          trends={('trends' in trendsState) ? trendsState.trends : []}
-        />
-      )}
+      <SearchPage
+        items={hasNewsError ? [] : dataState.data}
+        trends={('trends' in trendsState) ? trendsState.trends : []}
+        newsLoading={loadingNews}
+        newsError={hasNewsError ? dataState.e.description : null}
+      />
 
       {/* Status trends si falla */}
       {!loadingTrends && hasTrendsError && (

@@ -64,6 +64,7 @@
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 

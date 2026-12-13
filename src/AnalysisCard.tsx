@@ -23,6 +23,7 @@ const SECTION_LABELS: Record<AnalysisSectionKey, string> = {
 };
 
 type AnalysisDocument = {
+  id?: string;
   tema: string;
   fecha_analisis: string;
   secciones: Record<AnalysisSectionKey, string>;
@@ -62,6 +63,7 @@ function isAnalysisDocument(value: unknown): value is AnalysisDocument {
 
   return typeof value.tema === 'string'
     && value.tema.length > 0
+    && (value.id === undefined || (typeof value.id === 'string' && value.id.length > 0))
     && Number.isFinite(parsedDate)
     && SECTION_KEYS.every((key) => typeof sections[key] === 'string')
     && Object.values(media).every((medium) => (
@@ -80,6 +82,10 @@ function parseAnalysisDocuments(value: unknown): AnalysisDocument[] {
   }
 
   return value;
+}
+
+function getAnalysisId(analysis: AnalysisDocument): string {
+  return analysis.id ?? `${analysis.tema}-${analysis.fecha_analisis}`;
 }
 
 function formatAnalysisDate(date: string): string {
@@ -125,9 +131,14 @@ function SectionText({ text }: { text: string }) {
   );
 }
 
-export default function AnalysisCard() {
+type AnalysisCardProps = {
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
+  onBack?: () => void;
+};
+
+export default function AnalysisCard({ selectedId = null, onSelect, onBack }: AnalysisCardProps) {
   const [analyses, setAnalyses] = useState<AnalysisDocument[]>([]);
-  const [selectedAnalysis, setSelectedAnalysis] = useState<AnalysisDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -164,11 +175,47 @@ export default function AnalysisCard() {
     return () => controller.abort();
   }, [reloadKey]);
 
+  const selectedAnalysis = selectedId
+    ? analyses.find((analysis) => getAnalysisId(analysis) === selectedId) ?? null
+    : null;
+
+  useEffect(() => {
+    if (selectedId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [selectedId]);
+
+  if (loading) {
+    return <p className="analysis-status" role="status">Cargando análisis…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="analysis-status analysis-status--error" role="alert">
+        <p>{error}</p>
+        <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+          Volver a intentar
+        </button>
+      </div>
+    );
+  }
+
+  if (selectedId && !selectedAnalysis) {
+    return (
+      <div className="analysis-status analysis-status--error" role="alert">
+        <p>No se encontró el análisis solicitado.</p>
+        <button type="button" onClick={onBack}>
+          Volver a los análisis
+        </button>
+      </div>
+    );
+  }
+
   if (selectedAnalysis) {
     return (
       <AnalysisDetail
         analysis={selectedAnalysis}
-        onBack={() => setSelectedAnalysis(null)}
+        onBack={() => onBack?.()}
       />
     );
   }
@@ -202,13 +249,19 @@ export default function AnalysisCard() {
       <div className="analysis-items-list">
         {analyses.map((analysis) => {
           const mediaNames = Object.keys(analysis.medios);
+          const id = getAnalysisId(analysis);
 
           return (
-            <button
-              type="button"
-              key={`${analysis.tema}-${analysis.fecha_analisis}`}
+            <a
+              key={id}
               className="analysis-list-item"
-              onClick={() => setSelectedAnalysis(analysis)}
+              href={`#/analisis/${encodeURIComponent(id)}`}
+              onClick={(event) => {
+                if (onSelect && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+                  event.preventDefault();
+                  onSelect(id);
+                }
+              }}
             >
               <span className="analysis-card-stat" aria-label={`${analysis.estadisticas.total_articulos} artículos`}>
                 <strong>{analysis.estadisticas.total_articulos}</strong>
@@ -230,7 +283,7 @@ export default function AnalysisCard() {
                 </span>
               </span>
               <span className="analysis-item-arrow" aria-hidden="true">→</span>
-            </button>
+            </a>
           );
         })}
       </div>
