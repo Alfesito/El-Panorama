@@ -36,7 +36,10 @@ export default function NewsletterDialog() {
   const [status, setStatus] = useState<Status>('idle');
 
   const conditionsUrl = (import.meta.env.VITE_CONDITIONS_URL ?? '').trim();
-  const turnstileSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
+  const turnstileSiteKey = (
+    import.meta.env.VITE_TURNSTILE_SITE_KEY ||
+    '0x4AAAAAAGt3CCn1E3QXp2Ze'
+  ).trim();
   const isSubmitting = status === 'submitting';
 
   function openDialog() {
@@ -96,6 +99,7 @@ export default function NewsletterDialog() {
       turnstileContainerRef.current.innerHTML = '';
       turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
         sitekey: turnstileSiteKey,
+        action: 'newsletter_subscribe',
         callback: (token: string) => setTurnstileToken(token || ''),
         'expired-callback': () => setTurnstileToken(''),
         'error-callback': () => setTurnstileToken(''),

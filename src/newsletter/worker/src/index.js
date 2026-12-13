@@ -4,6 +4,7 @@ const EMAIL_MAX_LENGTH = 320;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 24 * 60 * 60;
+const TURNSTILE_ACTION = 'newsletter_subscribe';
 const CONFIRMATION_SUCCESS_MESSAGE =
   'Tu suscripción a El Panoramax se ha confirmado correctamente';
 
@@ -83,6 +84,13 @@ function trimmedEnv(env, key) {
 
 function missingRequiredConfiguration(env, keys) {
   return keys.filter((key) => !trimmedEnv(env, key));
+}
+
+function allowedTurnstileHostnames(env) {
+  return (trimmedEnv(env, 'TURNSTILE_ALLOWED_HOSTNAMES') || 'elpanoramax.com')
+    .split(',')
+    .map((hostname) => hostname.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 function confirmationTtlSeconds(env) {
@@ -403,7 +411,18 @@ async function handleSubscribe(request, env, headers) {
         body: formData,
       });
       const verifyJson = await verifyRes.json();
-      if (!verifyJson || verifyJson.success !== true) {
+      const verifiedHostname = typeof verifyJson?.hostname === 'string'
+        ? verifyJson.hostname.trim().toLowerCase()
+        : '';
+      const verifiedAction = typeof verifyJson?.action === 'string'
+        ? verifyJson.action.trim()
+        : '';
+      if (
+        !verifyJson ||
+        verifyJson.success !== true ||
+        verifiedAction !== TURNSTILE_ACTION ||
+        !allowedTurnstileHostnames(env).includes(verifiedHostname)
+      ) {
         return jsonResponse({ error: 'Security verification failed' }, 400, headers);
       }
     } catch {

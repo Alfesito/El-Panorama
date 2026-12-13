@@ -5,4 +5,5 @@ compatibility_date = "2026-12-10"
 
 [vars]
 ALLOWED_ORIGIN = "https://elpanoramax.com"
+TURNSTILE_ALLOWED_HOSTNAMES = "elpanoramax.com"
 
