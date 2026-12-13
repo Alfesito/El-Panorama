@@ -5,8 +5,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 24 * 60 * 60;
 const EMAIL_RATE_LIMITS = [
-  { name: 'short', limit: 3, windowSeconds: 15 * 60 },
-  { name: 'daily', limit: 5, windowSeconds: 24 * 60 * 60 },
+  { name: 'daily', limit: 1, windowSeconds: 24 * 60 * 60 },
 ];
 const CONFIRMATION_SUCCESS_MESSAGE =
   'Tu suscripción a El Panoramax se ha confirmado correctamente';
