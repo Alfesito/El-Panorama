@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type FormEvent,
@@ -15,27 +16,99 @@ import './NewsletterDialog.css';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, unknown>) => string;
+      reset: (widgetId: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
 export default function NewsletterDialog() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const formStartedAtRef = useRef<number>(0);
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
 
   const [email, setEmail] = useState('');
   const [acceptedConditions, setAcceptedConditions] = useState(false);
+  const [website, setWebsite] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [fieldErrors, setFieldErrors] = useState<NewsletterFieldErrors>({});
   const [submitError, setSubmitError] = useState('');
   const [status, setStatus] = useState<Status>('idle');
 
   const conditionsUrl = (import.meta.env.VITE_CONDITIONS_URL ?? '').trim();
+  const turnstileSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
   const isSubmitting = status === 'submitting';
 
   function openDialog() {
     setEmail('');
     setAcceptedConditions(false);
+    setWebsite('');
+    setTurnstileToken('');
     setFieldErrors({});
     setSubmitError('');
     setStatus('idle');
+    formStartedAtRef.current = Date.now();
 
     if (!dialogRef.current?.open) dialogRef.current?.showModal();
+
+    // Render Turnstile after dialog is open (if configured)
+    if (turnstileSiteKey) {
+      setTimeout(() => {
+        void renderTurnstileWidget();
+      }, 0);
+    }
+  }
+
+  async function renderTurnstileWidget() {
+    if (!turnstileSiteKey || !turnstileContainerRef.current) return;
+    try {
+      // load script
+      if (!window.turnstile) {
+        await new Promise<void>((resolve, reject) => {
+          const existing = document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]');
+          if (existing) {
+            existing.addEventListener('load', () => resolve());
+            existing.addEventListener('error', () => reject(new Error('fail')));
+            // if already loaded
+            if ((existing as HTMLScriptElement).getAttribute('data-loaded') === 'true' || window.turnstile) {
+              resolve();
+              return;
+            }
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+          script.async = true;
+          script.onload = () => {
+            script.setAttribute('data-loaded', 'true');
+            resolve();
+          };
+          script.onerror = () => reject(new Error('fail'));
+          document.head.appendChild(script);
+        });
+      }
+      if (!window.turnstile || !turnstileContainerRef.current) return;
+      // remove old widget if any
+      if (turnstileWidgetIdRef.current) {
+        try { window.turnstile.remove(turnstileWidgetIdRef.current); } catch { /* ignore */ }
+        turnstileWidgetIdRef.current = null;
+      }
+      turnstileContainerRef.current.innerHTML = '';
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: turnstileSiteKey,
+        callback: (token: string) => setTurnstileToken(token || ''),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      });
+    } catch {
+      // ignore load errors; submission will be blocked if required
+    }
   }
 
   function closeDialog() {
@@ -66,17 +139,34 @@ export default function NewsletterDialog() {
       return;
     }
 
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitError('Completa la verificación de seguridad.');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
 
     try {
-      await subscribeToNewsletter(normalizeEmail(email), acceptedConditions);
+      await subscribeToNewsletter(normalizeEmail(email), acceptedConditions, {
+        website,
+        formStartedAt: formStartedAtRef.current,
+        turnstileToken: turnstileToken || undefined,
+      });
       setEmail('');
       setAcceptedConditions(false);
+      setWebsite('');
+      setTurnstileToken('');
       setFieldErrors({});
       setStatus('success');
     } catch (error: unknown) {
       setSubmitError(getNewsletterErrorMessage(error));
       setStatus('error');
+      // reset turnstile on error so user can retry
+      if (turnstileSiteKey && window.turnstile && turnstileWidgetIdRef.current) {
+        try { window.turnstile.reset(turnstileWidgetIdRef.current); } catch { /* ignore */ }
+      }
+      setTurnstileToken('');
     }
   }
 
@@ -145,6 +235,20 @@ export default function NewsletterDialog() {
                 Introduce tu correo y acepta las condiciones para recibir la
                 newsletter.
               </p>
+
+              <div className="newsletter-field newsletter-honeypot" aria-hidden="true">
+                <label htmlFor="newsletter-website">Website</label>
+                <input
+                  id="newsletter-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
 
               <div className="newsletter-field">
                 <label htmlFor="newsletter-email">Correo electrónico</label>
@@ -222,6 +326,10 @@ export default function NewsletterDialog() {
                   </p>
                 )}
               </div>
+
+              {turnstileSiteKey && (
+                <div className="newsletter-turnstile" ref={turnstileContainerRef} />
+              )}
 
               {status === 'error' && submitError && (
                 <p className="newsletter-error newsletter-submit-error" role="alert">

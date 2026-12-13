@@ -59,10 +59,19 @@ function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
 
+function hasControlChars(value) {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
 function isValidEmail(email) {
   return (
     email.length > 0 &&
     email.length <= EMAIL_MAX_LENGTH &&
+    !hasControlChars(email) &&
     EMAIL_PATTERN.test(email)
   );
 }
@@ -357,6 +366,49 @@ async function handleSubscribe(request, env, headers) {
 
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
     return jsonResponse({ error: 'Invalid request' }, 400, headers);
+  }
+
+  // Capa 2: honeypot (bots often fill hidden fields)
+  if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+    return jsonResponse({ success: true, status: 'confirmation_required' }, 200, headers);
+  }
+
+  // Capa 2: minimum submit time (client-provided timestamp). Silent success if too fast.
+  const MIN_SUBMIT_MS = 1500;
+  if (payload.formStartedAt !== undefined && payload.formStartedAt !== null && payload.formStartedAt !== '') {
+    const startedAt = Number(payload.formStartedAt);
+    if (Number.isFinite(startedAt)) {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed >= 0 && elapsed < MIN_SUBMIT_MS) {
+        return jsonResponse({ success: true, status: 'confirmation_required' }, 200, headers);
+      }
+    }
+  }
+
+  // Turnstile verification (if configured)
+  const turnstileSecret = trimmedEnv(env, 'TURNSTILE_SECRET_KEY');
+  if (turnstileSecret) {
+    const token = typeof payload.turnstileToken === 'string' ? payload.turnstileToken.trim() : '';
+    if (!token) {
+      return jsonResponse({ error: 'Security verification required' }, 400, headers);
+    }
+    try {
+      const formData = new FormData();
+      formData.append('secret', turnstileSecret);
+      formData.append('response', token);
+      const cfIp = request.headers.get('CF-Connecting-IP');
+      if (cfIp) formData.append('remoteip', cfIp);
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        body: formData,
+      });
+      const verifyJson = await verifyRes.json();
+      if (!verifyJson || verifyJson.success !== true) {
+        return jsonResponse({ error: 'Security verification failed' }, 400, headers);
+      }
+    } catch {
+      return jsonResponse({ error: 'Security verification failed' }, 400, headers);
+    }
   }
 
   const { email, consent } = payload;

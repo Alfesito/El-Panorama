@@ -80,7 +80,7 @@ Integración:
 
 ### Cloudflare Worker
 
-Directorio: `worker/`
+Directorio: `src/newsletter/worker/`
 
 | Archivo | Responsabilidad |
 |---|---|
@@ -117,10 +117,10 @@ La implementación actual usa el `audienceId` legacy. El SDK instalado todavía 
 
 #### Worker: `.github/workflows/deploy-newsletter.yml`
 
-- Disparador `push` a `main` si cambian `worker/**` o el propio workflow.
+- Disparador `push` a `main` si cambian `src/newsletter/worker/**` o el propio workflow.
 - Disparador `workflow_dispatch`.
 - `cloudflare/wrangler-action@v4`.
-- `workingDirectory: worker`.
+- `workingDirectory: src/newsletter/worker`.
 - `preCommands: npm install`.
 - Credenciales Cloudflare:
   - `CLOUDFLARE_API_TOKEN`
@@ -1016,13 +1016,13 @@ CONFIRMATION_TTL_SECONDS=86400
 ALLOWED_ORIGIN=https://alfesito.github.io,http://localhost:5173
 ```
 
-`ALLOWED_ORIGIN` no se lee de `.env` por Vite; se pasa a Wrangler/Cloudflare o se edita `worker/wrangler.toml`. `PUBLIC_WORKER_URL`, `CONFIRMATION_TTL_SECONDS`, `RESEND_*`, `NEWSLETTER_*`, `CLOUDFLARE_*` no son `VITE_*`. `.env` local no configura automáticamente GitHub Actions, Cloudflare Pages ni secrets remotos.
+`ALLOWED_ORIGIN` no se lee de `.env` por Vite; se pasa a Wrangler/Cloudflare o se edita `src/newsletter/worker/wrangler.toml`. `PUBLIC_WORKER_URL`, `CONFIRMATION_TTL_SECONDS`, `RESEND_*`, `NEWSLETTER_*`, `CLOUDFLARE_*` no son `VITE_*`. `.env` local no configura automáticamente GitHub Actions, Cloudflare Pages ni secrets remotos.
 
 Para inspeccionar secrets sin mostrar valores:
 
 ```bash
-cd worker
-npx wrangler secret list --env-file ../.env
+cd src/newsletter/worker
+npx wrangler secret list --env-file ../../../.env
 ```
 
 Para inyectar un secret, usar el mecanismo de Cloudflare o GitHub Actions; no incluirlo en el repo. En GitHub Actions, si se usa `wrangler-action`, un secret de repositorio no basta: debe referenciarse en `secrets` y `env`, como hace el workflow.
@@ -1267,7 +1267,7 @@ Ruta distinta de `/subscribe`, `/confirm`, o `/subscribe` `OPTIONS` no aplica; `
 ### Worker
 
 ```bash
-cd worker
+cd src/newsletter/worker
 npm test
 ```
 
@@ -1358,14 +1358,14 @@ Verificado en el estado de implementación actual. No hay test runner frontend c
 ### Cloudflare
 
 ```bash
-cd worker
+cd src/newsletter/worker
 npx wrangler deploy --dry-run
 ```
 
 Verificado que el worker puede empaquetarse. No implica secrets ni despliegue. Para ver secrets sin valores:
 
 ```bash
-npx wrangler secret list --env-file ../.env
+npx wrangler secret list --env-file ../../../.env
 ```
 
 ### No verificado con servicios reales
@@ -1778,8 +1778,8 @@ npx wrangler secret list --env-file ../.env
    - real inbox;
    - logs.
 5. CI:
-   - `worker npm test`;
-   - `worker npm install`;
+   - `src/newsletter/worker`: `npm test`;
+   - `src/newsletter/worker`: `npm install`;
    - root `npm ci`, `npm run build`, `npm run lint`;
    - `wrangler deploy --dry-run`;
    - `actionlint`;
@@ -1876,13 +1876,13 @@ Pendiente si se requiere la promesa “Recibir newsletter”:
 
 ```bash
 # Worker
-cd worker
+cd src/newsletter/worker
 npm test
 npx wrangler deploy --dry-run
-npx wrangler secret list --env-file ../.env
+npx wrangler secret list --env-file ../../../.env
 
 # Frontend
-cd ..
+cd ../../..
 npm run build
 npm run lint
 ```
@@ -1890,8 +1890,8 @@ npm run lint
 Deploy worker:
 
 ```bash
-cd worker
-npx wrangler deploy --env-file ../.env
+cd src/newsletter/worker
+npx wrangler deploy --env-file ../../../.env
 ```
 
 Deploy frontend GitHub Pages: ejecutar **Deploy to GitHub Pages** con `VITE_NEWSLETTER_API_URL` y `VITE_CONDITIONS_URL`, o `npm run dev` local con `.env`.

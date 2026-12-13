@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'worker/**'
+      - 'src/newsletter/worker/**'
       - '.github/workflows/deploy-newsletter.yml'
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
       - name: Deploy Cloudflare Worker
         uses: cloudflare/wrangler-action@v4
         with:
-          workingDirectory: worker
+          workingDirectory: src/newsletter/worker
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           preCommands: npm install
@@ -28,8 +28,10 @@ jobs:
             RESEND_AUDIENCE_ID
             RESEND_FROM_EMAIL
             NEWSLETTER_CONFIRMATION_SECRET
+            TURNSTILE_SECRET_KEY
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
           NEWSLETTER_CONFIRMATION_SECRET: ${{ secrets.NEWSLETTER_CONFIRMATION_SECRET }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}

@@ -127,6 +127,15 @@
   line-height: 1.45;
 }
 
+.newsletter-honeypot {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .newsletter-field input {
   width: 100%;
   min-height: 44px;
@@ -189,6 +198,10 @@
   padding: 0.65rem 0.75rem;
   background: #f5f2ec;
   border-left: 3px solid #8b2d2d;
+}
+
+.newsletter-turnstile {
+  margin-top: 0.25rem;
 }
 
 .newsletter-actions {
