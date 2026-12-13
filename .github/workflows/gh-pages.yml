@@ -30,7 +30,7 @@ jobs:
       env:
         VITE_NEWSLETTER_API_URL: ${{ vars.VITE_NEWSLETTER_API_URL || 'https://newsletter-api.el-panorama-noticias.workers.dev/subscribe' }}
         VITE_CONDITIONS_URL: ${{ vars.VITE_CONDITIONS_URL }}
-        VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY || secrets.VITE_TURNSTILE_SITE_KEY || secrets.TURNSTILE_SITE_KEY }}
+        VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY || secrets.VITE_TURNSTILE_SITE_KEY || secrets.TURNSTILE_SITE_KEY || secrets.VITE_TURNSTILE }}
       run: npm run build
     - name: Upload artifact
       uses: actions/upload-pages-artifact@v3
