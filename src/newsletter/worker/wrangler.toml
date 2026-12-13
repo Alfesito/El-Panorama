@@ -6,3 +6,7 @@ compatibility_date = "2026-12-10"
 [vars]
 ALLOWED_ORIGIN = "https://elpanoramax.com"
 
+[[kv_namespaces]]
+binding = "newsletter"
+id = "d43dfec7e9cb439a91dccfa2c620511c"
+

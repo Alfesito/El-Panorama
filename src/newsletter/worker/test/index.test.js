@@ -78,6 +78,20 @@ function createdContact() {
   );
 }
 
+function fakeKv() {
+  const values = new Map();
+  return {
+    async get(key, type) {
+      const value = values.get(key);
+      if (value === undefined) return null;
+      return type === 'json' ? JSON.parse(value) : value;
+    },
+    async put(key, value) {
+      values.set(key, value);
+    },
+  };
+}
+
 async function submitAndCaptureConfirmation(t, body = {}) {
   const captured = await captureRequests(t, async () =>
     Response.json({ id: 'test-email-id' }, { status: 200 }),
@@ -182,6 +196,41 @@ test('missing or false consent returns 400 without calling Resend', async (t) =>
     );
     assert.equal(response.status, 400, String(consent));
   }
+});
+
+test('email rate limit returns 429 after three requests in fifteen minutes', async (t) => {
+  let resendCalls = 0;
+  mockFetch(t, async () => {
+    resendCalls += 1;
+    return Response.json({ id: `test-email-${resendCalls}` }, { status: 200 });
+  });
+
+  const rateLimitedEnv = {
+    ...env,
+    NEWSLETTER_RATE_LIMIT_KV: fakeKv(),
+  };
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const response = await worker.fetch(
+      request({
+        body: { email: 'persona@example.com', consent: true },
+      }),
+      rateLimitedEnv,
+    );
+    assert.equal(response.status, 200);
+  }
+
+  const response = await worker.fetch(
+    request({
+      body: { email: 'persona@example.com', consent: true },
+    }),
+    rateLimitedEnv,
+  );
+
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get('Retry-After') !== null, true);
+  assert.deepEqual(await response.json(), { error: 'Too many requests' });
+  assert.equal(resendCalls, 3);
 });
 
 test('missing server configuration returns safe 500 without calling Resend', async (t) => {

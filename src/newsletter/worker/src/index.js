@@ -4,6 +4,10 @@ const EMAIL_MAX_LENGTH = 320;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONFIRMATION_PURPOSE = 'newsletter_confirmation';
 const DEFAULT_CONFIRMATION_TTL_SECONDS = 24 * 60 * 60;
+const EMAIL_RATE_LIMITS = [
+  { name: 'short', limit: 3, windowSeconds: 15 * 60 },
+  { name: 'daily', limit: 5, windowSeconds: 24 * 60 * 60 },
+];
 const CONFIRMATION_SUCCESS_MESSAGE =
   'Tu suscripción a El Panoramax se ha confirmado correctamente';
 
@@ -83,6 +87,76 @@ function trimmedEnv(env, key) {
 
 function missingRequiredConfiguration(env, keys) {
   return keys.filter((key) => !trimmedEnv(env, key));
+}
+
+function retryAfterSeconds(resetAt, now = Date.now()) {
+  return Math.max(1, Math.ceil((resetAt - now) / 1000));
+}
+
+async function hashRateLimitKey(value) {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(value),
+  );
+  return base64UrlEncode(new Uint8Array(digest));
+}
+
+async function checkEmailRateLimit(email, env) {
+  const store = env.NEWSLETTER_RATE_LIMIT_KV;
+  // Keep local development and existing deployments functional until the
+  // production KV binding is configured.
+  if (!store || typeof store.get !== 'function' || typeof store.put !== 'function') {
+    return { allowed: true };
+  }
+
+  const emailKey = await hashRateLimitKey(email);
+  const now = Date.now();
+  const entries = [];
+  let retryAfter = 0;
+
+  for (const window of EMAIL_RATE_LIMITS) {
+    const key = `newsletter:subscribe:email:${window.name}:${emailKey}`;
+    const current = await store.get(key, 'json');
+    const resetAt = current && Number.isSafeInteger(current.resetAt)
+      ? current.resetAt
+      : now + window.windowSeconds * 1000;
+    const count = resetAt > now && Number.isSafeInteger(current?.count)
+      ? current.count
+      : 0;
+
+    entries.push({ key, count, resetAt, window });
+    if (count >= window.limit && resetAt > now) {
+      retryAfter = Math.max(retryAfter, retryAfterSeconds(resetAt, now));
+    }
+  }
+
+  if (retryAfter > 0) {
+    return { allowed: false, retryAfter };
+  }
+
+  for (const entry of entries) {
+    await store.put(
+      entry.key,
+      JSON.stringify({
+        count: entry.count + 1,
+        resetAt: entry.resetAt,
+      }),
+      { expirationTtl: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) },
+    );
+  }
+
+  return { allowed: true };
+}
+
+function tooManyRequestsResponse(headers, retryAfter) {
+  return jsonResponse(
+    { error: 'Too many requests' },
+    429,
+    {
+      ...headers,
+      'Retry-After': String(retryAfter),
+    },
+  );
 }
 
 function confirmationTtlSeconds(env) {
@@ -394,6 +468,16 @@ async function handleSubscribe(request, env, headers) {
 
   if (consent !== true) {
     return jsonResponse({ error: 'Consent required' }, 400, headers);
+  }
+
+  try {
+    const rateLimit = await checkEmailRateLimit(normalizedEmail, env);
+    if (!rateLimit.allowed) {
+      return tooManyRequestsResponse(headers, rateLimit.retryAfter);
+    }
+  } catch {
+    // A KV outage must not expose internal details or break the existing
+    // subscription flow. Cloudflare KV remains an anti-abuse layer.
   }
 
   const requiredConfiguration = [
