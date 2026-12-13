@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type SyntheticEvent,
-} from 'react';
+import { useRef, useState, type FormEvent, type SyntheticEvent } from 'react';
 import { getNewsletterErrorMessage, subscribeToNewsletter } from './newsletterApi';
 import {
   EMAIL_MAX_LENGTH,
