@@ -65,7 +65,7 @@ El frontend envía con `POST` y `Content-Type: application/json`:
 Configuración pública del frontend:
 
 - `VITE_NEWSLETTER_API_URL`, opcional: URL HTTPS del endpoint server-side. Si no hay ningún endpoint efectivo, el diálogo muestra un error y no llama a Resend. En GitHub Pages, se usa como sobreescritura y, si no está definida, `https://newsletter-api.el-panorama-noticias.workers.dev/subscribe`.
-- `VITE_CONDITIONS_URL`, opcional: enlace a las condiciones que se aceptan.
+- `VITE_CONDITIONS_URL`, opcional: URL de la página de condiciones/privacidad. Si no se define, el diálogo enlaza por defecto a `public/condiciones-newsletter.html` (publicada como `/El-Panorama/condiciones-newsletter.html`).
 - En GitHub Pages, estas variables se leen como **repository variables** al construir. No son secrets.
 
 El endpoint debe rechazar correos inválidos, `consent !== true`, orígenes no permitidos y excesos de rate limit; volver a comprobar si la persona ya está suscrita o `unsubscribed`; registrar la procedencia y versión de las condiciones aceptadas; y responder con un código `2xx` solo cuando la solicitud haya sido aceptada. Si el proyecto server-side usa double opt-in, responder `2xx` no debe equivaler a “suscripción completada”; el diálogo invita a revisar el correo si hay que confirmar.

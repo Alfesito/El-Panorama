@@ -22,7 +22,9 @@ export default function NewsletterDialog() {
   const [submitError, setSubmitError] = useState('');
   const [status, setStatus] = useState<Status>('idle');
 
-  const conditionsUrl = (import.meta.env.VITE_CONDITIONS_URL ?? '').trim();
+  const conditionsUrl =
+    (import.meta.env.VITE_CONDITIONS_URL ?? '').trim() ||
+    `${import.meta.env.BASE_URL}condiciones-newsletter.html`;
   const isSubmitting = status === 'submitting';
 
   function openDialog() {
