@@ -151,7 +151,7 @@ export default function AnalysisCard({ selectedId = null, onSelect, onBack }: An
       setError(null);
 
       try {
-        const response = await fetch(CONFIG.news_url, { signal: controller.signal });
+        const response = await fetch(CONFIG.analysis_url, { signal: controller.signal });
         if (!response.ok) {
           throw new Error(`No se pudieron cargar los análisis (HTTP ${response.status}).`);
         }
