@@ -2,12 +2,86 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="%BASE_URL%el-panorama.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>El Panoramax</title>
+    <title>El Panoramax | Cobertura mediática y análisis de noticias en España</title>
+    <meta name="description" content="El Panoramax reúne titulares de medios españoles y publica análisis comparativos sobre cómo cubren la actualidad. Consulta noticias, temas en conversación y fuentes originales." />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="author" content="El Panoramax" />
+    <meta name="theme-color" content="#f5f2ec" />
+    <meta name="application-name" content="El Panoramax" />
+    <link rel="icon" type="image/png" href="%BASE_URL%el-panorama.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%el-panorama.png" />
+    <link rel="canonical" href="https://elpanoramax.com/" />
+
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="El Panoramax" />
+    <meta property="og:title" content="El Panoramax | Cobertura mediática y análisis de noticias en España" />
+    <meta property="og:description" content="Agregador de noticias y análisis comparativos de cobertura mediática en España. Compara cómo distintos medios tratan la actualidad y consulta las fuentes originales." />
+    <meta property="og:url" content="https://elpanoramax.com/" />
+    <meta property="og:image" content="https://elpanoramax.com/el-panorama.png" />
+    <meta property="og:image:alt" content="Logotipo de El Panoramax" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="El Panoramax | Cobertura mediática y análisis de noticias en España" />
+    <meta name="twitter:description" content="Agregador de noticias y análisis comparativos de cobertura mediática en España." />
+    <meta name="twitter:image" content="https://elpanoramax.com/el-panorama.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://elpanoramax.com/#website",
+            "url": "https://elpanoramax.com/",
+            "name": "El Panoramax",
+            "description": "Agregador de noticias y análisis comparativos de cobertura mediática en España.",
+            "inLanguage": "es-ES",
+            "publisher": { "@id": "https://elpanoramax.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://elpanoramax.com/#organization",
+            "name": "El Panoramax",
+            "url": "https://elpanoramax.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://elpanoramax.com/el-panorama.png"
+            },
+            "email": "alpanoramax@gmail.com"
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function (s) {
+            return s.replace(/~and~/g, '&');
+          }).join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      }(window.location));
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:48rem;margin:0 auto;padding:24px 16px;font-family:Georgia,'Times New Roman',serif;color:#211f1b;background:#f5f2ec;">
+        <h1>El Panoramax</h1>
+        <p>El Panoramax reúne titulares de medios españoles y publica análisis comparativos sobre cómo cubren la actualidad.</p>
+        <p>Para ver el contenido completo, activa JavaScript.</p>
+        <ul>
+          <li><a href="/analisis/">Análisis de actualidad</a></li>
+          <li><a href="/noticias/">Noticias</a></li>
+          <li><a href="/sobre/">Qué es El Panoramax</a></li>
+          <li><a href="/metodologia/">Metodología y fuentes</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

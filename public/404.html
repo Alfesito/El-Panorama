@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirigiendo… | El Panoramax</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function (l) {
+        var pathSegmentsToKeep = 0;
+        l.replace(
+          l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
+          l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
+          l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash
+        );
+      }(window.location));
+    </script>
+  </head>
+  <body>
+    <p>Redirigiendo a <a href="https://elpanoramax.com/">El Panoramax</a>…</p>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import CONFIG from './config/config';
 import './AnalysisCard.css';
 import type { NewsItem } from './types';
+import { applySeo, absoluteUrl, SITE_URL, SITE_NAME } from './seo';
 
 const SECTION_LABELS = {
   contexto: 'Contexto',
@@ -14,6 +15,8 @@ const SECTION_LABELS = {
 
 type AnalysisSectionKey = keyof typeof SECTION_LABELS;
 const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}el-panorama.png`;
+const INITIAL_ANALYSIS_COUNT = 40;
+const ANALYSIS_BATCH_SIZE = 20;
 
 type AnalysisDocument = {
   id?: string;
@@ -77,8 +80,26 @@ function parseAnalysisDocuments(value: unknown): AnalysisDocument[] {
   return value;
 }
 
+function slugify(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-');
+}
+
+function getAnalysisSlug(analysis: AnalysisDocument): string {
+  return slugify(analysis.tema) || analysis.id || `${slugify(analysis.tema)}-${analysis.fecha_analisis}`;
+}
+
 function getAnalysisId(analysis: AnalysisDocument): string {
   return analysis.id ?? `${analysis.tema}-${analysis.fecha_analisis}`;
+}
+
+function matchesAnalysisRoute(analysis: AnalysisDocument, routeId: string): boolean {
+  return getAnalysisSlug(analysis) === routeId || getAnalysisId(analysis) === routeId || analysis.id === routeId;
 }
 
 function formatAnalysisDate(date: string): string {
@@ -147,6 +168,7 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ANALYSIS_COUNT);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -181,7 +203,7 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
   }, [reloadKey]);
 
   const selectedAnalysis = selectedId
-    ? analyses.find((analysis) => getAnalysisId(analysis) === selectedId) ?? null
+    ? analyses.find((analysis) => matchesAnalysisRoute(analysis, selectedId)) ?? null
     : null;
 
   useEffect(() => {
@@ -189,6 +211,59 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [selectedId]);
+
+  useEffect(() => {
+    if (selectedAnalysis) {
+      const id = getAnalysisSlug(selectedAnalysis);
+      const path = `/analisis/${encodeURIComponent(id)}/`;
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const canonicalPath = path.replace(/\/+$/, '') || '/';
+      if (currentPath !== canonicalPath) {
+        window.history.replaceState(null, '', path);
+      }
+      const description = (selectedAnalysis.secciones?.contexto || `Análisis comparativo de la cobertura mediática sobre ${selectedAnalysis.tema}.`)
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 160);
+      applySeo({
+        title: `${selectedAnalysis.tema} | Análisis de cobertura | ${SITE_NAME}`,
+        description,
+        path,
+        type: 'article',
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: selectedAnalysis.tema,
+            description,
+            datePublished: selectedAnalysis.fecha_analisis,
+            dateModified: selectedAnalysis.fecha_analisis,
+            inLanguage: 'es-ES',
+            mainEntityOfPage: absoluteUrl(path),
+            author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+            publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/el-panorama.png` } },
+            isBasedOn: Object.values(selectedAnalysis.medios).flatMap((m) => m.urls).slice(0, 30),
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
+              { '@type': 'ListItem', position: 2, name: 'Análisis', item: `${SITE_URL}/analisis/` },
+              { '@type': 'ListItem', position: 3, name: selectedAnalysis.tema, item: absoluteUrl(path) },
+            ],
+          },
+        ],
+      });
+    } else if (!selectedId && analyses.length > 0) {
+      applySeo({
+        title: `Análisis de actualidad | ${SITE_NAME}`,
+        description: 'Análisis comparativos sobre cómo distintos medios españoles cubren los temas de actualidad, con contexto, cronología y fuentes consultadas.',
+        path: '/',
+        type: 'website',
+      });
+    }
+  }, [selectedAnalysis, selectedId, analyses.length]);
 
   if (loading) {
     return <p className="analysis-status" role="status">Cargando análisis…</p>;
@@ -245,25 +320,29 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
     return <p className="analysis-status">Todavía no hay análisis disponibles.</p>;
   }
 
+  const visibleAnalyses = analyses.slice(0, visibleCount);
+
   return (
     <section className="analysis-list-container" aria-labelledby="analysis-list-title">
       <header className="analysis-list-heading">
-        <h2 id="analysis-list-title">Análisis de actualidad</h2>
+        <h1 id="analysis-list-title">Análisis de actualidad</h1>
+        <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
       </header>
       <div className="analysis-items-list">
-        {analyses.map((analysis) => {
+        {visibleAnalyses.map((analysis) => {
           const mediaNames = Object.keys(analysis.medios);
           const id = getAnalysisId(analysis);
+          const slug = getAnalysisSlug(analysis);
 
           return (
             <a
               key={id}
               className="analysis-list-item"
-              href={`#/analisis/${encodeURIComponent(id)}`}
+              href={`${import.meta.env.BASE_URL}analisis/${encodeURIComponent(slug)}/`}
               onClick={(event) => {
                 if (onSelect && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
                   event.preventDefault();
-                  onSelect(id);
+                  onSelect(slug);
                 }
               }}
             >
@@ -286,6 +365,19 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
           );
         })}
       </div>
+
+      {visibleCount < analyses.length && (
+        <div className="news-pagination">
+          <span>Mostrando {visibleAnalyses.length} de {analyses.length} análisis</span>
+          <button
+            type="button"
+            className="load-more-btn"
+            onClick={() => setVisibleCount((count) => Math.min(count + ANALYSIS_BATCH_SIZE, analyses.length))}
+          >
+            Ver más análisis
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -306,7 +398,7 @@ function AnalysisDetail({
           <span aria-hidden="true">←</span> Volver a los análisis
         </button>
         <p className="analysis-eyebrow">Análisis de cobertura</p>
-        <h2 className="analysis-detail-title">{analysis.tema}</h2>
+        <h1 className="analysis-detail-title">{analysis.tema}</h1>
         <p className="analysis-detail-date">
           Publicado <time dateTime={analysis.fecha_analisis}>{formatAnalysisDate(analysis.fecha_analisis)}</time>
         </p>

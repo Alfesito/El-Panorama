@@ -25,6 +25,7 @@
   text-transform: uppercase;
 }
 
+.analysis-list-heading h1,
 .analysis-list-heading h2,
 .analysis-detail-title {
   margin: 0;
@@ -35,6 +36,14 @@
   letter-spacing: -0.025em;
   line-height: 1.12;
   text-wrap: balance;
+}
+
+.analysis-list-container .analysis-list-heading h1 {
+  color: #f5f2ec;
+}
+
+.analysis-list-container .analysis-list-heading .analysis-list-subtitle {
+  color: #d8d3ca;
 }
 
 .analysis-list-heading > p:last-child {

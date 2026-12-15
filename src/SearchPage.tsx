@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import './SearchPage.css';
-import WebViewPage from './WebViewPage';
 import AnalysisCard from './AnalysisCard';
 import NewsletterDialog from './newsletter/NewsletterDialog';
 import ErrorPage from './Error';
 import type { NewsItem, TrendsItem } from './types';
+import { applySeo, absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from './seo';
 
 type SearchPageProps = {
   items: NewsItem[];
@@ -20,14 +20,32 @@ type Route =
 const INITIAL_NEWS_COUNT = 20;
 const NEWS_BATCH_SIZE = 10;
 
-function parseRoute(hash: string): Route {
-  const value = hash.replace(/^#\/?/, '').trim();
-  if (value.startsWith('noticias')) {
-    return { view: 'news' };
+function normalizePathname(pathname: string): string {
+  const value = pathname.replace(/\/+$/, '');
+  return value === '' ? '/' : value;
+}
+
+function parseRouteFromLocation(pathname: string, hash: string): Route {
+  // Compatibilidad con enlaces antiguos con hash.
+  const hashValue = hash.replace(/^#\/?/, '').trim();
+  if (hashValue) {
+    if (hashValue.startsWith('noticias')) return { view: 'news' };
+    if (hashValue.startsWith('analisis')) {
+      const [, rawId] = hashValue.split('/');
+      if (!rawId) return { view: 'analysis', analysisId: null };
+      try {
+        return { view: 'analysis', analysisId: decodeURIComponent(rawId) };
+      } catch {
+        return { view: 'analysis', analysisId: rawId };
+      }
+    }
   }
 
-  if (value.startsWith('analisis')) {
-    const [, rawId] = value.split('/');
+  const value = normalizePathname(pathname);
+  if (value === '/noticias') return { view: 'news' };
+  if (value === '/' || value === '/analisis') return { view: 'analysis', analysisId: null };
+  if (value.startsWith('/analisis/')) {
+    const rawId = value.slice('/analisis/'.length);
     if (!rawId) return { view: 'analysis', analysisId: null };
     try {
       return { view: 'analysis', analysisId: decodeURIComponent(rawId) };
@@ -35,21 +53,24 @@ function parseRoute(hash: string): Route {
       return { view: 'analysis', analysisId: rawId };
     }
   }
-
-  // Por defecto se muestra la pestaña de análisis.
   return { view: 'analysis', analysisId: null };
 }
 
-function routeToHash(route: Route): string {
-  if (route.view === 'news') return '#/noticias';
-  if (route.analysisId) return `#/analisis/${encodeURIComponent(route.analysisId)}`;
-  return '#/analisis';
+function routeToPath(route: Route): string {
+  if (route.view === 'news') return '/noticias/';
+  if (route.analysisId) return `/analisis/${encodeURIComponent(route.analysisId)}/`;
+  return '/';
 }
 
 const normalizeText = (text: string): string => text
   .toLowerCase()
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '');
+
+function getNewsImage(item: NewsItem): string | null {
+  const image = typeof item.image === 'string' ? item.image : item.image?.url;
+  return image?.trim() || null;
+}
 
 function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsItem[] {
   const rankedTopics = [...(trends ?? [])]
@@ -76,7 +97,6 @@ function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsIt
         (topicWords.length > 0 && topicWords.every((word) => articleWords.includes(word)));
     });
 
-    // Baraja cada tema para que varias cargas no muestren siempre el mismo artículo primero.
     for (let index = matches.length - 1; index > 0; index -= 1) {
       const randomIndex = Math.floor(Math.random() * (index + 1));
       [matches[index], matches[randomIndex]] = [matches[randomIndex], matches[index]];
@@ -89,7 +109,6 @@ function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsIt
   const seen = new Set<string>();
   const maxBucketSize = Math.max(0, ...topicBuckets.map((bucket) => bucket.length));
 
-  // Reparte los artículos en rondas siguiendo la puntuación descendente de los temas.
   for (let round = 0; round < maxBucketSize; round += 1) {
     for (const bucket of topicBuckets) {
       const item = bucket[round];
@@ -103,7 +122,6 @@ function prioritizeNewsByTopic(items: NewsItem[], trends?: TrendsItem[]): NewsIt
     }
   }
 
-  // Conserva también al final noticias que no estén asociadas a un tema puntuado.
   for (const item of items) {
     const key = item.url || String(item.id ?? item.title);
     if (seen.has(key)) continue;
@@ -130,8 +148,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
   }, [items]);
   const [finaldata, setFinaldata] = useState<NewsItem[]>(prioritizedItems);
   const [visibleCount, setVisibleCount] = useState(INITIAL_NEWS_COUNT);
-  const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => parseRouteFromLocation(window.location.pathname, window.location.hash));
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const showAnalysis = route.view === 'analysis';
@@ -151,25 +168,63 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
   }, [showSearch]);
 
   useEffect(() => {
-    const syncRoute = () => setRoute(parseRoute(window.location.hash));
-    window.addEventListener('hashchange', syncRoute);
+    const syncRoute = () => setRoute(parseRouteFromLocation(window.location.pathname, window.location.hash));
+    window.addEventListener('popstate', syncRoute);
 
-    const canonical = routeToHash(parseRoute(window.location.hash));
-    if (window.location.hash !== canonical) {
+    const hasLegacyHash = window.location.hash.replace(/^#\/?/, '').trim().length > 0;
+    const canonical = routeToPath(parseRouteFromLocation(window.location.pathname, window.location.hash));
+    const current = normalizePathname(window.location.pathname);
+    if (hasLegacyHash || current !== normalizePathname(canonical)) {
       window.history.replaceState(null, '', canonical);
-      setRoute(parseRoute(canonical));
+      setRoute(parseRouteFromLocation(window.location.pathname, ''));
     }
 
-    return () => window.removeEventListener('hashchange', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
   }, []);
 
+  useEffect(() => {
+    if (route.view === 'news') {
+      applySeo({
+        title: `Noticias | ${SITE_NAME}`,
+        description: 'Últimas noticias recopiladas de medios españoles. Filtra por periódico o tema y accede a la fuente original.',
+        path: '/noticias/',
+        type: 'website',
+      });
+      return;
+    }
+
+    if (route.analysisId) {
+      // El detalle del análisis actualiza metadatos cuando carga los datos.
+      return;
+    }
+
+    applySeo({
+      title: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      path: '/',
+      type: 'website',
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'El Panoramax',
+          url: absoluteUrl('/'),
+          description: DEFAULT_DESCRIPTION,
+          isPartOf: { '@id': `${SITE_URL}/#website` },
+          inLanguage: 'es-ES',
+        },
+      ],
+    });
+  }, [route]);
+
   const navigate = (nextRoute: Route) => {
-    const hash = routeToHash(nextRoute);
-    if (window.location.hash === hash) {
+    const path = routeToPath(nextRoute);
+    if (normalizePathname(window.location.pathname) === normalizePathname(path)) {
       setRoute(nextRoute);
       return;
     }
-    window.location.hash = hash;
+    window.history.pushState(null, '', path);
+    setRoute(nextRoute);
   };
 
   const filterItems = (searchText: string, newspaper = selectedNewspaper): NewsItem[] => {
@@ -185,8 +240,8 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
         item.body ?? '',
         ...(item.tags ?? [])
       ].join(' '));
-      const matches = searchWords.every((word) => itemText.includes(word));
-      if (!matches || uniqueTitles.has(item.title)) return false;
+      const matchesQuery = searchWords.every((word) => itemText.includes(word));
+      if (!matchesQuery || uniqueTitles.has(item.title)) return false;
       uniqueTitles.add(item.title);
       return true;
     });
@@ -194,7 +249,6 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
     return prioritizeNewsByTopic(matches, trends);
   };
 
-  // Función para formatear fecha relativa
   const formatRelativeTime = (dateString: string): string => {
     try {
       if (!dateString) return 'Fecha no disponible';
@@ -231,6 +285,11 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
     }
   };
 
+  const formatDateTime = (dateString: string): string | undefined => {
+    const date = new Date(dateString);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+  };
+
   const filterByQuery = () => {
     setFinaldata(filterItems(query));
   };
@@ -262,25 +321,36 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
     setVisibleCount((count) => Math.min(count + NEWS_BATCH_SIZE, finaldata.length));
   };
 
-  return selectedUrl ? (
-    <WebViewPage url={selectedUrl} onBack={() => setSelectedUrl(null)} />
-  ) : (
+  return (
     <div className="search-page-container">
-      {/* Layout principal */}
       <div className="main-layout">
         <header className="page-header">
-          <div className="header-content">
+          <a
+            className="header-content brand-home-link"
+            href="/"
+            aria-label="Ir al inicio de El Panoramax"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate({ view: 'analysis', analysisId: null });
+              setShowSearch(false);
+            }}
+          >
             <img
               className="logo-icon"
               src={`${import.meta.env.BASE_URL}el-panorama.png`}
               alt=""
               aria-hidden="true"
+              width={32}
+              height={32}
             />
-            <h1 className="brand-title" aria-label="El Panoramax">
-              <span className="brand-prefix">El</span>{' '}
-              <span>Panorama</span><span className="brand-x">x</span>
-            </h1>
-          </div>
+            <div className="brand-block">
+              <p className="brand-title">
+                <span className="brand-prefix">El</span>{' '}
+                <span>Panorama</span><span className="brand-x">x</span>
+              </p>
+              <p className="brand-tagline">Cobertura mediática de la actualidad mundial y española</p>
+            </div>
+          </a>
 
           <nav className="tabs-container" aria-label="Secciones">
             <button
@@ -356,6 +426,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
           <ErrorPage error={{ description: newsError }} />
         ) : (
           <>
+            <h1 className="sr-only">Últimas noticias de medios españoles</h1>
             <section className="media-strip" aria-labelledby="media-heading">
               <div className="media-strip-heading">
                 <h2 id="media-heading">Periódicos</h2>
@@ -427,13 +498,15 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
             ) : (
               <ul className="resultados-list">
                 {visibleItems.map((item, index) => {
-                  const imageUrl = typeof item.image === 'string' ? item.image : item.image?.url;
+                  const imageUrl = getNewsImage(item);
                   const subtitle = item.subtitle ?? item.subtitles;
+                  const isoDate = formatDateTime(item.date ?? '');
+                  const isFeatured = index === 0;
 
                   return (
                     <li
                       key={item.id ?? item.url ?? `${item.newspaper ?? 'medio'}-${index}`}
-                      className={`news-card ${index === 0 ? 'news-card-featured' : ''} ${imageUrl ? 'has-image' : ''}`}
+                      className={`news-card ${isFeatured ? 'news-card-featured' : ''} ${imageUrl ? 'has-image' : ''}`}
                     >
                       {imageUrl && (
                         <figure className="news-image-figure">
@@ -441,9 +514,12 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
                             <img
                               className="news-image"
                               src={imageUrl}
-                              alt=""
-                              loading={index === 0 ? 'eager' : 'lazy'}
+                              alt={`Imagen de la noticia: ${item.title}`}
+                              loading={isFeatured ? 'eager' : 'lazy'}
+                              fetchPriority={isFeatured ? 'high' : 'auto'}
                               decoding="async"
+                              width={1200}
+                              height={675}
                             />
                           </div>
                         </figure>
@@ -452,20 +528,31 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
                       <div className="news-card-content">
                         <div className="news-eyebrow">
                           <span>{item.newspaper ?? 'Medio'}</span>
-                          <span>{formatRelativeTime(item.date ?? '')}</span>
+                          <time dateTime={isoDate}>{formatRelativeTime(item.date ?? '')}</time>
                         </div>
-                        <h2 className="news-title">{item.title}</h2>
+                        <h2 className="news-title">
+                          {item.url ? (
+                            <a className="news-title-link" href={item.url} target="_blank" rel="noopener noreferrer">
+                              {item.title}
+                            </a>
+                          ) : (
+                            item.title
+                          )}
+                        </h2>
                         {subtitle && <p className="news-excerpt">{subtitle}</p>}
 
                         <div className="news-card-footer">
                           <span className="news-author">{item.author || 'Redacción'}</span>
-                          <button
-                            onClick={() => setSelectedUrl(item.url)}
-                            className="read-more-btn"
-                            disabled={!item.url}
-                          >
-                            Leer noticia <span aria-hidden="true">↗</span>
-                          </button>
+                          {item.url && (
+                            <a
+                              href={item.url}
+                              className="read-more-btn"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Leer en {item.newspaper ?? 'la fuente'} <span aria-hidden="true">↗</span>
+                            </a>
+                          )}
                         </div>
                       </div>
                     </li>
@@ -485,6 +572,19 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
             </section>
           </>
         )}
+
+        <footer className="site-footer" aria-label="Información del sitio">
+          <p className="site-footer-text">
+            El Panoramax reúne titulares de medios españoles y publica análisis comparativos de cobertura. Sin cookies, rastreo ni publicidad desesperante.
+          </p>
+          <nav className="site-footer-links" aria-label="Enlaces informativos">
+            <a href="/sobre/">Qué es El Panoramax</a>
+            <a href="/metodologia/">Metodología y fuentes</a>
+            <a href="/transparencia/">Transparencia</a>
+            <a href="/condiciones-newsletter.html">Newsletter y privacidad</a>
+            <a href="mailto:elpanoramax@gmail.com">Contacto</a>
+          </nav>
+        </footer>
       </div>
     </div>
   );
