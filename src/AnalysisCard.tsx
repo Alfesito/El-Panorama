@@ -1,32 +1,25 @@
 import { useEffect, useState } from 'react';
 import CONFIG from './config/config';
 import './AnalysisCard.css';
+import type { NewsItem } from './types';
 
-const SECTION_KEYS = [
-  'contexto',
-  'desarrollo',
-  'cronologia',
-  'situacion_actual',
-  'perspectivas_informativas',
-  'cuestiones_pendientes',
-] as const;
-
-type AnalysisSectionKey = (typeof SECTION_KEYS)[number];
-
-const SECTION_LABELS: Record<AnalysisSectionKey, string> = {
+const SECTION_LABELS = {
   contexto: 'Contexto',
   desarrollo: 'Desarrollo',
   cronologia: 'Cronología',
   situacion_actual: 'Situación actual',
   perspectivas_informativas: 'Perspectivas informativas',
   cuestiones_pendientes: 'Cuestiones pendientes',
-};
+} as const;
+
+type AnalysisSectionKey = keyof typeof SECTION_LABELS;
+const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}el-panorama.png`;
 
 type AnalysisDocument = {
   id?: string;
   tema: string;
   fecha_analisis: string;
-  secciones: Record<AnalysisSectionKey, string>;
+  secciones: Record<string, string>;
   medios: Record<string, {
     articulos: number;
     urls: string[];
@@ -65,7 +58,7 @@ function isAnalysisDocument(value: unknown): value is AnalysisDocument {
     && value.tema.length > 0
     && (value.id === undefined || (typeof value.id === 'string' && value.id.length > 0))
     && Number.isFinite(parsedDate)
-    && SECTION_KEYS.every((key) => typeof sections[key] === 'string')
+    && Object.keys(SECTION_LABELS).every((key) => typeof sections[key] === 'string')
     && Object.values(media).every((medium) => (
       isRecord(medium)
       && isNonNegativeInteger(medium.articulos)
@@ -107,6 +100,17 @@ function safeExternalUrl(value: string): string | null {
   }
 }
 
+function getArticleImage(article: NewsItem | undefined): string {
+  if (!article) return FALLBACK_IMAGE;
+
+  const image = typeof article.image === 'string' ? article.image : article.image?.url;
+  return image?.trim() || FALLBACK_IMAGE;
+}
+
+function getArticleTitle(article: NewsItem | undefined, medium: string): string {
+  return article?.title?.trim() || `Artículo de ${medium}`;
+}
+
 function SectionText({ text }: { text: string }) {
   const paragraphs = text.split(/\n\s*\n/).map((paragraph) => (
     paragraph.split('\n').map((line) => line.trim()).filter(Boolean)
@@ -132,12 +136,13 @@ function SectionText({ text }: { text: string }) {
 }
 
 type AnalysisCardProps = {
+  newsItems?: NewsItem[];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   onBack?: () => void;
 };
 
-export default function AnalysisCard({ selectedId = null, onSelect, onBack }: AnalysisCardProps) {
+export default function AnalysisCard({ newsItems = [], selectedId = null, onSelect, onBack }: AnalysisCardProps) {
   const [analyses, setAnalyses] = useState<AnalysisDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +220,7 @@ export default function AnalysisCard({ selectedId = null, onSelect, onBack }: An
     return (
       <AnalysisDetail
         analysis={selectedAnalysis}
+        newsItems={newsItems}
         onBack={() => onBack?.()}
       />
     );
@@ -261,20 +267,15 @@ export default function AnalysisCard({ selectedId = null, onSelect, onBack }: An
                 }
               }}
             >
-              <span className="analysis-card-stat" aria-label={`${analysis.estadisticas.total_articulos} artículos`}>
-                <strong>{analysis.estadisticas.total_articulos}</strong>
-                <span>artículos</span>
+              <span className="analysis-card-image-wrap" aria-hidden="true">
+                <img
+                  className="analysis-card-image"
+                  src={getArticleImage(newsItems.find((item) => item.url === analysis.medios[mediaNames[0]]?.urls[0]))}
+                  alt=""
+                />
               </span>
               <span className="analysis-item-content">
                 <span className="analysis-item-title">{analysis.tema}</span>
-                <span className="analysis-source-list" aria-label={`${analysis.estadisticas.total_medios} medios incluidos`}>
-                  {mediaNames.slice(0, 4).map((medium) => (
-                    <span key={medium} className="analysis-source-tag">{medium}</span>
-                  ))}
-                  {mediaNames.length > 4 && (
-                    <span className="analysis-source-tag">+{mediaNames.length - 4}</span>
-                  )}
-                </span>
                 <span className="analysis-item-date">
                   <time dateTime={analysis.fecha_analisis}>{formatAnalysisDate(analysis.fecha_analisis)}</time>
                   <span>{analysis.estadisticas.total_medios} medios</span>
@@ -291,9 +292,11 @@ export default function AnalysisCard({ selectedId = null, onSelect, onBack }: An
 
 function AnalysisDetail({
   analysis,
+  newsItems,
   onBack,
 }: {
   analysis: AnalysisDocument;
+  newsItems: NewsItem[];
   onBack: () => void;
 }) {
   return (
@@ -310,22 +313,11 @@ function AnalysisDetail({
       </header>
 
       <div className="analysis-detail-content">
-        <section className="analysis-stats" aria-label="Datos de cobertura">
-          <div className="analysis-stat">
-            <span>Artículos analizados</span>
-            <strong>{analysis.estadisticas.total_articulos}</strong>
-          </div>
-          <div className="analysis-stat">
-            <span>Medios incluidos</span>
-            <strong>{analysis.estadisticas.total_medios}</strong>
-          </div>
-        </section>
-
         <div className="analysis-sections">
-          {SECTION_KEYS.map((key) => (
+          {Object.entries(analysis.secciones).map(([key, text]) => (
             <section className="analysis-detail-section" key={key}>
-              <h3>{SECTION_LABELS[key]}</h3>
-              <SectionText text={analysis.secciones[key]} />
+              <h3>{SECTION_LABELS[key as AnalysisSectionKey] ?? key}</h3>
+              <SectionText text={text} />
             </section>
           ))}
         </div>
@@ -336,28 +328,39 @@ function AnalysisDetail({
               <p className="analysis-eyebrow">Fuentes consultadas</p>
               <h3>Artículos por medio</h3>
             </div>
-            <span>{analysis.estadisticas.total_medios} medios · {analysis.estadisticas.total_articulos} artículos</span>
           </div>
           <div className="analysis-media-grid">
             {Object.entries(analysis.medios).map(([medium, details]) => (
               <section className="analysis-medium" key={medium}>
                 <div className="analysis-medium-heading">
                   <h4>{medium}</h4>
-                  <span>{details.articulos} {details.articulos === 1 ? 'artículo' : 'artículos'}</span>
                 </div>
                 {details.urls.length > 0 && (
                   <ul className="analysis-urls-list">
                     {details.urls.map((articleUrl, index) => {
                       const href = safeExternalUrl(articleUrl);
+                      const article = newsItems.find((item) => item.url === articleUrl);
+                      const articleTitle = getArticleTitle(article, medium);
                       return (
                         <li key={`${articleUrl}-${index}`}>
-                          {href ? (
-                            <a href={href} target="_blank" rel="noopener noreferrer">
-                              Leer artículo <span aria-hidden="true">↗</span>
-                            </a>
-                          ) : (
-                            <span className="analysis-invalid-url">Enlace no disponible</span>
-                          )}
+                          <article className="analysis-article">
+                            <img
+                              className="analysis-article-image"
+                              src={getArticleImage(article)}
+                              alt=""
+                              onError={(event) => {
+                                event.currentTarget.src = FALLBACK_IMAGE;
+                              }}
+                            />
+                            {href ? (
+                              <a href={href} target="_blank" rel="noopener noreferrer">
+                                <span>{articleTitle}</span>
+                                <span className="analysis-article-link-icon" aria-hidden="true">↗</span>
+                              </a>
+                            ) : (
+                              <span className="analysis-invalid-url">{articleTitle}</span>
+                            )}
+                          </article>
                         </li>
                       );
                     })}
@@ -365,6 +368,17 @@ function AnalysisDetail({
                 )}
               </section>
             ))}
+          </div>
+        </section>
+
+        <section className="analysis-stats" aria-label="Datos de cobertura">
+          <div className="analysis-stat">
+            <span>Artículos analizados</span>
+            <strong>{analysis.estadisticas.total_articulos}</strong>
+          </div>
+          <div className="analysis-stat">
+            <span>Medios incluidos</span>
+            <strong>{analysis.estadisticas.total_medios}</strong>
           </div>
         </section>
 

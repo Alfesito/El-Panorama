@@ -343,6 +343,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
 
         {showAnalysis ? (
           <AnalysisCard
+            newsItems={items}
             selectedId={route.view === 'analysis' ? route.analysisId : null}
             onSelect={(id) => navigate({ view: 'analysis', analysisId: id })}
             onBack={() => navigate({ view: 'analysis', analysisId: null })}
