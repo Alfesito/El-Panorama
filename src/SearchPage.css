@@ -49,13 +49,40 @@ body {
 }
 
 .page-header .header-content h1 {
+  position: relative;
+  margin: 0;
   color: #211f1b;
-  font-size: 1.25rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.brand-prefix {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-prefix::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  left: 0;
+  height: 0.13rem;
+  background: #c1121f;
+  content: '';
+}
+
+.brand-x {
+  color: #c1121f;
 }
 
 .page-header .logo-icon {
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  object-fit: cover;
 }
 
 .page-header .tabs-container {
@@ -691,7 +718,7 @@ body {
   }
 
   .page-header .header-content h1 {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
 
   .page-header .logo-icon {

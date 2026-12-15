@@ -93,7 +93,7 @@ export default function NewsletterDialog() {
         className="newsletter-toggle"
         onClick={openDialog}
       >
-        Recibir newsletter
+        Newsletter
       </button>
 
       <dialog

@@ -272,11 +272,14 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
           <div className="header-content">
             <img
               className="logo-icon"
-              src={`${import.meta.env.BASE_URL}el-panorama.svg`}
+              src={`${import.meta.env.BASE_URL}el-panorama.png`}
               alt=""
               aria-hidden="true"
             />
-            <h1>El Panoramax</h1>
+            <h1 className="brand-title" aria-label="El Panoramax">
+              <span className="brand-prefix">El</span>{' '}
+              <span>Panorama</span><span className="brand-x">x</span>
+            </h1>
           </div>
 
           <nav className="tabs-container" aria-label="Secciones">

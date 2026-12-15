@@ -242,9 +242,7 @@ export default function AnalysisCard({ selectedId = null, onSelect, onBack }: An
   return (
     <section className="analysis-list-container" aria-labelledby="analysis-list-title">
       <header className="analysis-list-heading">
-        <p className="analysis-eyebrow">Lectura de la actualidad</p>
-        <h2 id="analysis-list-title">Análisis de cobertura</h2>
-        <p>Contexto, evolución y perspectivas de los temas en conversación.</p>
+        <h2 id="analysis-list-title">Análisis de actualidad</h2>
       </header>
       <div className="analysis-items-list">
         {analyses.map((analysis) => {
