@@ -41,43 +41,84 @@ function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }
 
-function isAnalysisDocument(value: unknown): value is AnalysisDocument {
+function normalizeAnalysisDocument(value: unknown): AnalysisDocument | null {
   if (!isRecord(value)) {
-    return false;
+    return null;
   }
 
-  const sections = value.secciones;
-  const media = value.medios;
-  const statistics = value.estadisticas;
-  if (!isRecord(sections) || !isRecord(media) || !isRecord(statistics)) {
-    return false;
+  const tema = typeof value.tema === 'string' ? value.tema.trim() : '';
+  const fechaAnalisis = typeof value.fecha_analisis === 'string' ? value.fecha_analisis : '';
+  const parsedDate = fechaAnalisis ? new Date(fechaAnalisis).getTime() : Number.NaN;
+  const id = value.id;
+
+  if (!tema || !Number.isFinite(parsedDate)) {
+    return null;
+  }
+  if (id !== undefined && !(typeof id === 'string' && id.trim().length > 0)) {
+    return null;
   }
 
-  const parsedDate = typeof value.fecha_analisis === 'string'
-    ? new Date(value.fecha_analisis).getTime()
-    : Number.NaN;
+  const rawSections = isRecord(value.secciones) ? value.secciones : {};
+  const secciones: Record<string, string> = {};
+  for (const [key, text] of Object.entries(rawSections)) {
+    if (typeof text === 'string' && text.trim().length > 0) {
+      secciones[key] = text;
+    }
+  }
 
-  return typeof value.tema === 'string'
-    && value.tema.length > 0
-    && (value.id === undefined || (typeof value.id === 'string' && value.id.length > 0))
-    && Number.isFinite(parsedDate)
-    && Object.keys(SECTION_LABELS).every((key) => typeof sections[key] === 'string')
-    && Object.values(media).every((medium) => (
-      isRecord(medium)
-      && isNonNegativeInteger(medium.articulos)
-      && Array.isArray(medium.urls)
-      && medium.urls.every((url) => typeof url === 'string')
-    ))
-    && isNonNegativeInteger(statistics.total_articulos)
-    && isNonNegativeInteger(statistics.total_medios);
+  const rawMedia = isRecord(value.medios) ? value.medios : {};
+  const medios: AnalysisDocument['medios'] = {};
+  for (const [name, details] of Object.entries(rawMedia)) {
+    if (!isRecord(details)) {
+      continue;
+    }
+    const urls = Array.isArray(details.urls)
+      ? details.urls.filter((url): url is string => typeof url === 'string' && url.length > 0)
+      : [];
+    const articulos = isNonNegativeInteger(details.articulos) ? details.articulos : urls.length;
+    medios[name] = { articulos, urls };
+  }
+
+  const rawStats = isRecord(value.estadisticas) ? value.estadisticas : {};
+  const totalArticulos = isNonNegativeInteger(rawStats.total_articulos)
+    ? rawStats.total_articulos
+    : Object.values(medios).reduce((sum, medium) => sum + medium.articulos, 0);
+  const totalMedios = isNonNegativeInteger(rawStats.total_medios)
+    ? rawStats.total_medios
+    : Object.keys(medios).length;
+
+  return {
+    id: typeof id === 'string' ? id : undefined,
+    tema,
+    fecha_analisis: fechaAnalisis,
+    secciones,
+    medios,
+    estadisticas: {
+      total_articulos: totalArticulos,
+      total_medios: totalMedios,
+    },
+  };
 }
 
 function parseAnalysisDocuments(value: unknown): AnalysisDocument[] {
-  if (!Array.isArray(value) || !value.every(isAnalysisDocument)) {
+  if (!Array.isArray(value)) {
     throw new Error('La respuesta recibida no tiene el formato de análisis esperado.');
   }
 
-  return value;
+  const analyses = value.flatMap((item, index) => {
+    const normalized = normalizeAnalysisDocument(item);
+    if (!normalized) {
+      console.warn('Se omitió un análisis con formato no válido.', { index, item });
+      return [];
+    }
+    return [normalized];
+  });
+
+  if (analyses.length === 0 && value.length > 0) {
+    throw new Error('La respuesta recibida no tiene el formato de análisis esperado.');
+  }
+
+  return analyses;
 }
 
 function slugify(text: string): string {
