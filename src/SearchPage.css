@@ -13,7 +13,7 @@ body {
 /* Contenedor principal */
 .search-page-container {
   min-height: 100vh;
-  background: #2a2a2a;
+  background: #000;
   color: #ffffff;
 }
 
@@ -1001,7 +1001,7 @@ body {
 /* Modo claro - Mejoras de contraste */
 @media (prefers-color-scheme: light) {
   .search-page-container {
-    background: #f0f2f5;
+    background: #000;
   }
 
   .resultados-card {

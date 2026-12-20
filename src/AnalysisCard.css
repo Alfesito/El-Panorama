@@ -475,7 +475,7 @@
   }
 }
 
-/* Mejora de contraste del encabezado sobre el fondo oscuro de la página. */
+/* Contraste sobre el fondo negro de la página. */
 .analysis-list-heading .analysis-eyebrow {
   color: #b8b1a5;
 }
@@ -488,7 +488,7 @@
   color: #c4c0b7;
 }
 
-/* Contraste de la vista de detalle sobre el fondo oscuro de la página. */
+/* Contraste de la vista de detalle sobre el fondo negro de la página. */
 .analysis-detail-container {
   --analysis-ink: #f0ede6;
   --analysis-muted: #c4c0b7;
