@@ -348,7 +348,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
                 <span className="brand-prefix">El</span>{' '}
                 <span>Panorama</span><span className="brand-x">x</span>
               </p>
-              <p className="brand-tagline">Cobertura mediática de la actualidad mundial y española</p>
+              <p className="brand-tagline">Noticias de la actualidad mundial y española</p>
             </div>
           </a>
 
