@@ -11,6 +11,11 @@
   font-family: var(--font-sans);
 }
 
+.analysis-list-container,
+.analysis-detail-container {
+  min-height: 65svh;
+}
+
 .analysis-list-heading {
   margin: 0 0 1.25rem;
 }

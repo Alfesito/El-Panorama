@@ -23,7 +23,9 @@ body {
 }
 
 .page-main {
-  display: contents;
+  display: block;
+  min-width: 0;
+  min-height: 65svh;
 }
 
 .page-header {
@@ -592,7 +594,7 @@ body {
 }
 
 .loading-container {
-  min-height: clamp(12rem, 35vh, 24rem);
+  min-height: 65svh;
   display: flex;
   align-items: flex-start;
   padding: 1.25rem 0;
