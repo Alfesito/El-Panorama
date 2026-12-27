@@ -147,7 +147,43 @@
 }
 
 .analysis-state-container {
-  min-height: clamp(16rem, 40vh, 28rem);
+  min-height: clamp(24rem, 60vh, 52rem);
+}
+
+.analysis-items-list-loading {
+  pointer-events: none;
+}
+
+.analysis-list-item-skeleton .analysis-card-image-wrap,
+.analysis-skeleton-line {
+  background: #e8e4dc;
+}
+
+.analysis-skeleton-line {
+  display: block;
+  border-radius: 0.25rem;
+}
+
+.analysis-skeleton-line-title {
+  width: min(100%, 28rem);
+  height: 1.15rem;
+}
+
+.analysis-skeleton-line-meta {
+  width: min(100%, 12rem);
+  height: 0.8rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .analysis-list-item-skeleton .analysis-card-image-wrap,
+  .analysis-skeleton-line {
+    animation: analysis-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes analysis-skeleton-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
 .analysis-status {

@@ -92,6 +92,25 @@ function getErrorMessage(error: unknown): string {
   return error instanceof globalThis.Error ? error.message : String(error);
 }
 
+function isNewsRoutePath(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '') === '/noticias';
+}
+
+function scheduleDeferredLoad(callback: () => void): () => void {
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number;
+    cancelIdleCallback?: (id: number) => void;
+  };
+
+  if (typeof win.requestIdleCallback === 'function') {
+    const id = win.requestIdleCallback(callback, { timeout: 2000 });
+    return () => win.cancelIdleCallback?.(id);
+  }
+
+  const id = globalThis.setTimeout(callback, 1200);
+  return () => globalThis.clearTimeout(id);
+}
+
 function App() {
   const [dataState, setDataState] = useState<DataState>({ data: [] });
   const [trendsState, setTrendsState] = useState<TrendsState>({ trends: [] });
@@ -99,10 +118,12 @@ function App() {
   const [loadingTrends, setLoadingTrends] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function downloadData() {
       try {
         if (!CONFIG.use_server) {
-          setDataState({ data: mockdata });
+          if (!cancelled) setDataState({ data: mockdata });
           return;
         }
 
@@ -114,14 +135,19 @@ function App() {
         }
 
         const payload: unknown = await response.json();
-        if (!Array.isArray(payload) || !payload.every(isNewsItem)) {
+        if (!Array.isArray(payload)) {
           throw new TypeError('Formato de noticias no válido');
         }
-        setDataState({ data: payload });
+
+        const data = payload.filter(isNewsItem);
+        if (data.length === 0 && payload.length > 0) {
+          throw new TypeError('Formato de noticias no válido');
+        }
+        if (!cancelled) setDataState({ data });
       } catch (error: unknown) {
-        setDataState({ e: { description: getErrorMessage(error) } });
+        if (!cancelled) setDataState({ e: { description: getErrorMessage(error) } });
       } finally {
-        setLoadingNews(false);
+        if (!cancelled) setLoadingNews(false);
       }
     }
 
@@ -134,17 +160,38 @@ function App() {
 
         const payload: unknown = await response.json();
         const trends = transformTagDictionary(payload);
-        setTrendsState({ trends });
+        if (!cancelled) setTrendsState({ trends });
       } catch (error: unknown) {
         const message = getErrorMessage(error);
-        setTrendsState({ e: { description: message } });
-        console.warn('Trends no disponibles:', message);
+        if (!cancelled) {
+          setTrendsState({ e: { description: message } });
+          console.warn('Trends no disponibles:', message);
+        }
       } finally {
-        setLoadingTrends(false);
+        if (!cancelled) setLoadingTrends(false);
       }
     }
 
-    void Promise.all([downloadData(), downloadTrends()]);
+    const loadNewsAndTrends = () => {
+      void downloadData();
+      void downloadTrends();
+    };
+
+    // La vista por defecto es análisis: diferimos noticias/tendencias para no
+    // competir con la carga inicial (el JSON de noticias es grande).
+    let cancelScheduled = () => {};
+    if (isNewsRoutePath(window.location.pathname)) {
+      loadNewsAndTrends();
+    } else {
+      cancelScheduled = scheduleDeferredLoad(() => {
+        if (!cancelled) loadNewsAndTrends();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      cancelScheduled();
+    };
   }, []);
 
   // La carga de noticias no bloquea la página: el análisis se renderiza de forma independiente.

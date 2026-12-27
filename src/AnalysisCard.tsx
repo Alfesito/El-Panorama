@@ -323,7 +323,19 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
           <h1 id="analysis-list-title">Análisis de actualidad</h1>
           <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
         </header>
-        <p className="analysis-status" role="status">Cargando análisis…</p>
+        <div className="analysis-items-list analysis-items-list-loading" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div className="analysis-list-item analysis-list-item-skeleton" key={index}>
+              <span className="analysis-card-image-wrap" />
+              <div className="analysis-item-content">
+                <span className="analysis-skeleton-line analysis-skeleton-line-title" />
+                <span className="analysis-skeleton-line analysis-skeleton-line-meta" />
+              </div>
+              <span className="analysis-item-arrow">→</span>
+            </div>
+          ))}
+        </div>
+        <p className="sr-only" role="status">Cargando análisis…</p>
       </section>
     );
   }
