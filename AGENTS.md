@@ -13,10 +13,10 @@ Este repositorio contiene solo el frontend de El Panoramax. El scraper, los JSON
 
 ## Arquitectura actual
 
-- `src/App.tsx` obtiene noticias y tendencias con `fetch` desde `src/config/config.tsx` y coordina estados de carga y error.
+- `src/App.tsx` obtiene noticias y tendencias con `fetch` desde `src/config/config.ts` y coordina estados de carga y error.
 - `src/SearchPage.tsx` filtra noticias y tendencias en el cliente.
-- `src/AnalysisCard.tsx` renderiza `src/config/json/analisis_historico.json` y cruza titulares con `merged_json.json`.
-- El formato de noticias procede de los scrapers Python. Hay una diferencia actual: Python genera `subtitle` (singular) e `image` como objeto `{ url, credits }`; `SearchPage.tsx` declara `subtitles` e `image` como texto, y el mock usa `subtitles`. Valida los datos remotos y locales antes de cambiar tipos o campos.
+- `src/AnalysisCard.tsx` obtiene los análisis con `fetch` desde la URL configurada en `src/config/config.ts`.
+- El formato de noticias procede de los scrapers Python. Hay una diferencia actual: Python genera `subtitle` (singular) e `image` como objeto `{ url, credits }`; `SearchPage.tsx` declara `subtitles` e `image` como texto. Valida los datos remotos antes de cambiar tipos o campos.
 
 ## Reglas de trabajo
 
@@ -24,7 +24,7 @@ Este repositorio contiene solo el frontend de El Panoramax. El scraper, los JSON
 - No incluyas API keys o secretos en el bundle del navegador. La llamada a modelos de IA debe quedarse en un servicio del lado servidor.
 - No presentes un análisis generado como garantía de objetividad ni inventes hechos que no aparezcan en las fuentes.
 - Si cambia el esquema de noticias, coordina el cambio con `ES-News-Topics` y documenta compatibilidad/transición.
-- No edites los JSON grandes de datos para arreglar la lógica de la interfaz.
+- No añadas JSON locales de datos para arreglar la lógica de la interfaz; las noticias y análisis deben cargarse por petición remota.
 
 ## Guía visual
 

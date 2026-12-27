@@ -24,13 +24,13 @@ npm run lint
 
 ## Datos y flujo
 
-- `src/App.tsx` carga noticias y tendencias desde las URL configuradas en `src/config/config.tsx`.
-- Las URL actuales apuntan a los JSON publicados en la rama `main` de `ES-News-Topics`.
-- `src/SearchPage.tsx` muestra y filtra noticias; `src/AnalysisCard.tsx` consume el análisis histórico incluido en `src/config/json/analisis_historico.json`.
-- `src/config/json/merged_json.json` es un conjunto de datos local importado por el proyecto (incluido también como mock cuando `use_server` es `false`).
+- `src/App.tsx` carga noticias y tendencias por `fetch` desde las URL configuradas en `src/config/config.ts`.
+- Las URL actuales apuntan a JSON publicados en GitHub (`ES-News-Topics`, `News_Intelligence` y `ObjectiveView`).
+- `src/SearchPage.tsx` muestra y filtra noticias; `src/AnalysisCard.tsx` carga los análisis por `fetch` desde la URL configurada.
+- No se usan JSON locales de datos en el frontend: la información se obtiene mediante peticiones remotas.
 - El despliegue está configurado para GitHub Pages bajo `/El-Panorama/` en `vite.config.ts`.
 
-Hay una diferencia de esquema que debe resolverse con cuidado: el productor Python genera `subtitle` (singular) e `image` como objeto `{ url, credits }`, mientras `SearchPage.tsx` declara `subtitles` e `image` como texto. Los datos locales usan `subtitles` y omiten normalmente `image`. No asumas que los tipos actuales describen todos los datos remotos; valida ambos JSON y coordina cualquier migración con `ES-News-Topics`.
+Hay una diferencia de esquema que debe resolverse con cuidado: el productor Python genera `subtitle` (singular) e `image` como objeto `{ url, credits }`, mientras `SearchPage.tsx` declara `subtitles` e `image` como texto. No asumas que los tipos actuales describen todos los datos remotos; valida el JSON remoto y coordina cualquier migración con `ES-News-Topics`.
 
 ## Estructura principal
 
@@ -38,8 +38,7 @@ Hay una diferencia de esquema que debe resolverse con cuidado: el productor Pyth
 - `src/SearchPage.tsx`: búsqueda, lista y navegación de noticias.
 - `src/AnalysisCard.tsx`: listado y detalle de análisis históricos.
 - `src/WebViewPage.tsx`: apertura de una noticia en iframe o pestaña externa.
-- `src/config/config.tsx`: URL de noticias, tendencias y modo servidor.
-- `src/config/json/`: datos locales versionados.
+- `src/config/config.ts`: URL remotas de noticias, tendencias y análisis.
 
 ## Notas para cambios
 

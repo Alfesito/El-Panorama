@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import mockdata from './config/json/merged_json.json';
 import './App.css';
 import CONFIG from './config/config';
 import SearchPage from './SearchPage';
@@ -122,11 +121,6 @@ function App() {
 
     async function downloadData() {
       try {
-        if (!CONFIG.use_server) {
-          if (!cancelled) setDataState({ data: mockdata });
-          return;
-        }
-
         const response = await fetch(CONFIG.news_url);
         if (!response.ok) {
           throw new globalThis.Error(

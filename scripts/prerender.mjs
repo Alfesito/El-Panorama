@@ -3,7 +3,6 @@ import path from 'node:path';
 
 const SITE = 'https://elpanoramax.com';
 const DIST = path.resolve('dist');
-const ANALYSIS_JSON = path.resolve('src/config/json/analisis_historico.json');
 const ANALYSIS_URL = process.env.ANALYSIS_URL || 'https://raw.githubusercontent.com/Alfesito/ObjectiveView/refs/heads/main/data/analisis_noticias.json';
 
 function escapeHtml(value) {
@@ -142,27 +141,17 @@ function normalizeAnalyses(payload) {
 }
 
 async function loadAnalyses() {
-  const allowLocalFallback = process.env.PRERENDER_ALLOW_LOCAL_FALLBACK === '1' || !process.env.CI;
-  try {
-    const response = await fetch(ANALYSIS_URL, {
-      headers: { 'user-agent': 'elpanoramax-prerender' },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} al descargar ${ANALYSIS_URL}`);
-    }
-    const payload = await response.json();
-    const analyses = normalizeAnalyses(payload);
-    console.log(`[prerender] Análisis cargados desde remoto: ${analyses.length}`);
-    return analyses;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!allowLocalFallback || !fs.existsSync(ANALYSIS_JSON)) {
-      throw new Error(`No se pudo cargar el JSON remoto de análisis (${message}).`);
-    }
-    console.warn(`[prerender] Fallo remoto (${message}). Se usa fallback local: ${ANALYSIS_JSON}`);
-    return normalizeAnalyses(JSON.parse(fs.readFileSync(ANALYSIS_JSON, 'utf8')));
+  const response = await fetch(ANALYSIS_URL, {
+    headers: { 'user-agent': 'elpanoramax-prerender' },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} al descargar ${ANALYSIS_URL}`);
   }
+  const payload = await response.json();
+  const analyses = normalizeAnalyses(payload);
+  console.log(`[prerender] Análisis cargados desde remoto: ${analyses.length}`);
+  return analyses;
 }
 
 async function main() {
