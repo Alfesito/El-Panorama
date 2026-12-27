@@ -146,6 +146,10 @@
   transform: translateX(2px);
 }
 
+.analysis-state-container {
+  min-height: clamp(16rem, 40vh, 28rem);
+}
+
 .analysis-status {
   width: min(100%, 1120px);
   margin: 0 auto;
@@ -156,6 +160,11 @@
   color: var(--analysis-ink, #292720);
   font-family: var(--font-sans);
   line-height: 1.6;
+}
+
+.analysis-state-container .analysis-status {
+  width: 100%;
+  min-height: 8rem;
 }
 
 .analysis-status--error {

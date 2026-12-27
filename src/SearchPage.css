@@ -558,6 +558,14 @@ body {
   padding: 0;
 }
 
+.loading-container {
+  min-height: clamp(12rem, 35vh, 24rem);
+  display: flex;
+  align-items: flex-start;
+  padding: 1.25rem 0;
+  color: #d8d3ca;
+}
+
 /* Lista de noticias */
 .resultados-list {
   list-style: none;

@@ -306,32 +306,6 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
     }
   }, [selectedAnalysis, selectedId, analyses.length]);
 
-  if (loading) {
-    return <p className="analysis-status" role="status">Cargando análisis…</p>;
-  }
-
-  if (error) {
-    return (
-      <div className="analysis-status analysis-status--error" role="alert">
-        <p>{error}</p>
-        <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
-          Volver a intentar
-        </button>
-      </div>
-    );
-  }
-
-  if (selectedId && !selectedAnalysis) {
-    return (
-      <div className="analysis-status analysis-status--error" role="alert">
-        <p>No se encontró el análisis solicitado.</p>
-        <button type="button" onClick={onBack}>
-          Volver a los análisis
-        </button>
-      </div>
-    );
-  }
-
   if (selectedAnalysis) {
     return (
       <AnalysisDetail
@@ -343,22 +317,61 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
   }
 
   if (loading) {
-    return <p className="analysis-status" role="status">Cargando análisis…</p>;
+    return (
+      <section className="analysis-list-container analysis-state-container" aria-labelledby="analysis-list-title" aria-busy="true">
+        <header className="analysis-list-heading">
+          <h1 id="analysis-list-title">Análisis de actualidad</h1>
+          <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
+        </header>
+        <p className="analysis-status" role="status">Cargando análisis…</p>
+      </section>
+    );
   }
 
   if (error) {
     return (
-      <div className="analysis-status analysis-status--error" role="alert">
-        <p>{error}</p>
-        <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
-          Volver a intentar
-        </button>
-      </div>
+      <section className="analysis-list-container analysis-state-container" aria-labelledby="analysis-list-title">
+        <header className="analysis-list-heading">
+          <h1 id="analysis-list-title">Análisis de actualidad</h1>
+          <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
+        </header>
+        <div className="analysis-status analysis-status--error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+            Volver a intentar
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (selectedId && !selectedAnalysis) {
+    return (
+      <section className="analysis-list-container analysis-state-container" aria-labelledby="analysis-list-title">
+        <header className="analysis-list-heading">
+          <h1 id="analysis-list-title">Análisis de actualidad</h1>
+          <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
+        </header>
+        <div className="analysis-status analysis-status--error" role="alert">
+          <p>No se encontró el análisis solicitado.</p>
+          <button type="button" onClick={onBack}>
+            Volver a los análisis
+          </button>
+        </div>
+      </section>
     );
   }
 
   if (analyses.length === 0) {
-    return <p className="analysis-status">Todavía no hay análisis disponibles.</p>;
+    return (
+      <section className="analysis-list-container analysis-state-container" aria-labelledby="analysis-list-title">
+        <header className="analysis-list-heading">
+          <h1 id="analysis-list-title">Análisis de actualidad</h1>
+          <p className="analysis-list-subtitle">Compara cómo distintos medios españoles cubren los temas de actualidad.</p>
+        </header>
+        <p className="analysis-status">Todavía no hay análisis disponibles.</p>
+      </section>
+    );
   }
 
   const visibleAnalyses = analyses.slice(0, visibleCount);
@@ -392,6 +405,10 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
                   className="analysis-card-image"
                   src={getArticleImage(newsItems.find((item) => item.url === analysis.medios[mediaNames[0]]?.urls[0]))}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={112}
+                  height={104}
                 />
               </span>
               <span className="analysis-item-content">
@@ -481,6 +498,10 @@ function AnalysisDetail({
                               className="analysis-article-image"
                               src={getArticleImage(article)}
                               alt=""
+                              loading="lazy"
+                              decoding="async"
+                              width={96}
+                              height={96}
                               onError={(event) => {
                                 event.currentTarget.src = FALLBACK_IMAGE;
                               }}
