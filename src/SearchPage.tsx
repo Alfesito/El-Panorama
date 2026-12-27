@@ -411,6 +411,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
           </div>
         </header>
 
+        <main id="contenido-principal" className="page-main">
         {showAnalysis ? (
           <AnalysisCard
             newsItems={items}
@@ -572,6 +573,7 @@ export default function SearchPage({ items, trends, newsLoading = false, newsErr
             </section>
           </>
         )}
+        </main>
 
         <footer className="site-footer" aria-label="Información del sitio">
           <p className="site-footer-text">
