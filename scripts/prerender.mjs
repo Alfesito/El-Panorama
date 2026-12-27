@@ -4,6 +4,7 @@ import path from 'node:path';
 const SITE = 'https://elpanoramax.com';
 const DIST = path.resolve('dist');
 const ANALYSIS_JSON = path.resolve('src/config/json/analisis_historico.json');
+const ANALYSIS_URL = process.env.ANALYSIS_URL || 'https://raw.githubusercontent.com/Alfesito/ObjectiveView/refs/heads/main/data/analisis_noticias.json';
 
 function escapeHtml(value) {
   return String(value)
@@ -98,6 +99,15 @@ function injectNoscript(html, body) {
   return html.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscript);
 }
 
+function injectRoot(html, body) {
+  const content = `<div id="root"><main data-prerendered="analysis-seo" style="max-width:48rem;margin:0 auto;padding:24px 16px;font-family:Georgia,'Times New Roman',serif;color:#211f1b;background:#f5f2ec;">${body}</main></div>`;
+  return html.replace(/<div id="root"><\/div>/i, content);
+}
+
+function injectPrerenderedBody(html, body) {
+  return injectRoot(injectNoscript(html, body), body);
+}
+
 function writePage(routePath, html) {
   const dir = path.join(DIST, routePath);
   fs.mkdirSync(dir, { recursive: true });
@@ -109,14 +119,60 @@ function makeSitemap(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`;
 }
 
-function main() {
+function normalizeAnalyses(payload) {
+  if (!Array.isArray(payload)) throw new Error('El JSON de análisis debe ser un array.');
+  const analyses = [];
+  for (const [index, item] of payload.entries()) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      console.warn(`[prerender] Se omite análisis no válido en índice ${index}.`);
+      continue;
+    }
+    const tema = typeof item.tema === 'string' ? item.tema.trim() : '';
+    const fecha = typeof item.fecha_analisis === 'string' ? item.fecha_analisis : '';
+    if (!tema || !Number.isFinite(new Date(fecha).getTime())) {
+      console.warn(`[prerender] Se omite análisis sin tema/fecha válidos en índice ${index}.`);
+      continue;
+    }
+    analyses.push(item);
+  }
+  if (analyses.length === 0 && payload.length > 0) {
+    throw new Error('No se encontró ningún análisis válido en el JSON.');
+  }
+  return analyses;
+}
+
+async function loadAnalyses() {
+  const allowLocalFallback = process.env.PRERENDER_ALLOW_LOCAL_FALLBACK === '1' || !process.env.CI;
+  try {
+    const response = await fetch(ANALYSIS_URL, {
+      headers: { 'user-agent': 'elpanoramax-prerender' },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} al descargar ${ANALYSIS_URL}`);
+    }
+    const payload = await response.json();
+    const analyses = normalizeAnalyses(payload);
+    console.log(`[prerender] Análisis cargados desde remoto: ${analyses.length}`);
+    return analyses;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!allowLocalFallback || !fs.existsSync(ANALYSIS_JSON)) {
+      throw new Error(`No se pudo cargar el JSON remoto de análisis (${message}).`);
+    }
+    console.warn(`[prerender] Fallo remoto (${message}). Se usa fallback local: ${ANALYSIS_JSON}`);
+    return normalizeAnalyses(JSON.parse(fs.readFileSync(ANALYSIS_JSON, 'utf8')));
+  }
+}
+
+async function main() {
   if (!fs.existsSync(DIST)) throw new Error('dist/ no existe. Ejecuta vite build antes.');
   const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-  const analyses = JSON.parse(fs.readFileSync(ANALYSIS_JSON, 'utf8'));
-  if (!Array.isArray(analyses)) throw new Error('analisis_historico.json debe ser un array');
+  const analyses = await loadAnalyses();
 
   const sitemapEntries = [
     { loc: `${SITE}/`, changefreq: 'hourly', priority: '1.0' },
+    { loc: `${SITE}/analisis/`, changefreq: 'daily', priority: '0.9' },
     { loc: `${SITE}/noticias/`, changefreq: 'hourly', priority: '0.9' },
     { loc: `${SITE}/sobre/`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${SITE}/metodologia/`, changefreq: 'monthly', priority: '0.5' },
@@ -125,16 +181,21 @@ function main() {
   ];
 
   // Home
-  const home = setMeta(template, {
+  const homeBody = `<h1>El Panoramax</h1><p>Análisis comparativos sobre cómo distintos medios españoles cubren los temas de actualidad.</p><h2>Últimos análisis</h2><ul>${analyses.slice(0, 30).map((a) => {
+    const id = getAnalysisSlug(a);
+    const href = `/analisis/${encodeURIComponent(id)}/`;
+    return `<li><a href="${escapeHtml(href)}">${escapeHtml(a.tema)}</a>${a.fecha_analisis ? ` <time datetime="${escapeHtml(safeIso(a.fecha_analisis) || '')}">(${escapeHtml(formatDate(a.fecha_analisis))})</time>` : ''}</li>`;
+  }).join('')}</ul><p><a href="/analisis/">Ver todos los análisis</a> · <a href="/noticias/">Ver noticias</a></p>`;
+  const home = injectPrerenderedBody(setMeta(template, {
     title: 'El Panoramax | Cobertura mediática y análisis de noticias en España',
     description: 'El Panoramax reúne titulares de medios españoles y publica análisis comparativos sobre cómo cubren la actualidad. Consulta noticias, temas en conversación y fuentes originales.',
     url: `${SITE}/`,
     ogType: 'website',
-  });
+  }), homeBody);
   fs.writeFileSync(path.join(DIST, 'index.html'), home, 'utf8');
 
   // Noticias
-  const news = injectNoscript(setMeta(template, {
+  const news = injectPrerenderedBody(setMeta(template, {
     title: 'Noticias | El Panoramax',
     description: 'Últimas noticias recopiladas de medios españoles. Compara titulares por tema y medio y accede a la fuente original.',
     url: `${SITE}/noticias/`,
@@ -143,15 +204,15 @@ function main() {
   writePage('noticias', news);
 
   // Analysis list
-  const analysisListItems = analyses.slice(0, 50).map((a) => {
+  const analysisListItems = analyses.map((a) => {
     const id = getAnalysisSlug(a);
     const href = `/analisis/${encodeURIComponent(id)}/`;
     return `<li><a href="${escapeHtml(href)}">${escapeHtml(a.tema)}</a>${a.fecha_analisis ? ` <time datetime="${escapeHtml(safeIso(a.fecha_analisis) || '')}">(${escapeHtml(formatDate(a.fecha_analisis))})</time>` : ''}</li>`;
   }).join('');
-  const analysisList = injectNoscript(setMeta(template, {
+  const analysisList = injectPrerenderedBody(setMeta(template, {
     title: 'Análisis de actualidad | El Panoramax',
     description: 'Análisis comparativos sobre cómo distintos medios españoles cubren los temas de actualidad. Con contexto, cronología, perspectivas y fuentes consultadas.',
-    url: `${SITE}/`,
+    url: `${SITE}/analisis/`,
     ogType: 'website',
   }), `<h1>Análisis de actualidad</h1><p>Análisis comparativos sobre cómo distintos medios españoles cubren los temas de actualidad.</p><ul>${analysisListItems}</ul><p><a href="/noticias/">Ver noticias</a></p>`);
   writePage('analisis', analysisList);
@@ -198,7 +259,7 @@ function main() {
     let page = setMeta(template, { title, description, url, ogType: 'article' });
     page = upsertJsonLd(page, 'article', jsonLd);
     page = upsertJsonLd(page, 'breadcrumb', breadcrumb);
-    page = injectNoscript(page, `<p><a href="/analisis/">← Análisis</a></p><h1>${escapeHtml(analysis.tema)}</h1>${isoDate ? `<p><time datetime="${escapeHtml(isoDate)}">${escapeHtml(formatDate(analysis.fecha_analisis))}</time></p>` : ''}<p>${escapeHtml(description)}</p>${sections}<h2>Fuentes consultadas</h2>${media}<p>Este análisis resume la información incluida en las fuentes disponibles; no sustituye la consulta de los artículos originales.</p>`);
+    page = injectPrerenderedBody(page, `<p><a href="/analisis/">← Análisis</a></p><h1>${escapeHtml(analysis.tema)}</h1>${isoDate ? `<p><time datetime="${escapeHtml(isoDate)}">${escapeHtml(formatDate(analysis.fecha_analisis))}</time></p>` : ''}<p>${escapeHtml(description)}</p>${sections}<h2>Fuentes consultadas</h2>${media}<p>Este análisis resume la información incluida en las fuentes disponibles; no sustituye la consulta de los artículos originales.</p>`);
     writePage(path.join('analisis', encodeURIComponent(id)), page);
 
     sitemapEntries.push({
@@ -213,4 +274,7 @@ function main() {
   console.log(`Prerender generado: ${analyses.length} análisis, ${sitemapEntries.length} URLs en sitemap.`);
 }
 
-main();
+main().catch((error) => {
+  console.error('[prerender] Error:', error instanceof Error ? error.message : error);
+  process.exit(1);
+});

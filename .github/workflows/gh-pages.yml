@@ -2,6 +2,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [ main ]
+  schedule:
+    # Reconstrucción diaria para recoger el JSON de análisis actualizado (UTC).
+    - cron: '30 5 * * *'
+  repository_dispatch:
+    types: [analysis-updated]
   workflow_dispatch:  # Botón manual
 
 permissions:
