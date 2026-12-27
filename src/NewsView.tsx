@@ -336,6 +336,7 @@ export default function NewsView({
                           loading={isFeatured ? 'eager' : 'lazy'}
                           fetchPriority={isFeatured ? 'high' : 'auto'}
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           width={1200}
                           height={675}
                         />

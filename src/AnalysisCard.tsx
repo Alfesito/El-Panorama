@@ -419,6 +419,7 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
                   alt=""
                   loading="lazy"
                   decoding="async"
+                  referrerPolicy="no-referrer"
                   width={112}
                   height={104}
                 />
@@ -512,6 +513,7 @@ function AnalysisDetail({
                               alt=""
                               loading="lazy"
                               decoding="async"
+                              referrerPolicy="no-referrer"
                               width={96}
                               height={96}
                               onError={(event) => {
