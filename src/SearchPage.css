@@ -52,6 +52,35 @@ body {
   gap: 0.5rem;
 }
 
+.newsletter-toggle {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.7rem;
+  color: #fffefa;
+  background: #1d765e;
+  border: 1px solid #1d765e;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.newsletter-toggle:hover {
+  background: #211f1b;
+  border-color: #211f1b;
+}
+
+.newsletter-toggle:focus-visible {
+  outline: 2px solid #1d765e;
+  outline-offset: 2px;
+}
+
 .page-header .header-content .brand-title {
   position: relative;
   margin: 0;
