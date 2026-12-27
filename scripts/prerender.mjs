@@ -141,17 +141,35 @@ function normalizeAnalyses(payload) {
 }
 
 async function loadAnalyses() {
-  const response = await fetch(ANALYSIS_URL, {
-    headers: { 'user-agent': 'elpanoramax-prerender' },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} al descargar ${ANALYSIS_URL}`);
+  const maxAttempts = 3;
+  let lastError;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch(ANALYSIS_URL, {
+        headers: { 'user-agent': 'elpanoramax-prerender' },
+        signal: AbortSignal.timeout(30000),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} al descargar ${ANALYSIS_URL}`);
+      }
+
+      const payload = await response.json();
+      const analyses = normalizeAnalyses(payload);
+      console.log(`[prerender] Análisis cargados desde remoto: ${analyses.length}`);
+      return analyses;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxAttempts) {
+        const delay = attempt * 1000;
+        console.warn(`[prerender] Intento ${attempt}/${maxAttempts} fallido; reintentando en ${delay} ms.`);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
   }
-  const payload = await response.json();
-  const analyses = normalizeAnalyses(payload);
-  console.log(`[prerender] Análisis cargados desde remoto: ${analyses.length}`);
-  return analyses;
+
+  throw lastError;
 }
 
 async function main() {
