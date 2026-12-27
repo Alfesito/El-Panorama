@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from 'react';
 import { getNewsletterErrorMessage, subscribeToNewsletter } from './newsletterApi';
 import {
   EMAIL_MAX_LENGTH,
@@ -10,7 +10,7 @@ import './NewsletterDialog.css';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
-export default function NewsletterDialog() {
+export default function NewsletterDialog({ autoOpen = false }: { autoOpen?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const formStartedAtRef = useRef<number>(0);
@@ -26,6 +26,12 @@ export default function NewsletterDialog() {
     (import.meta.env.VITE_CONDITIONS_URL ?? '').trim() ||
     `${import.meta.env.BASE_URL}condiciones-newsletter.html`;
   const isSubmitting = status === 'submitting';
+
+  useEffect(() => {
+    if (!autoOpen) return;
+    formStartedAtRef.current = Date.now();
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+  }, [autoOpen]);
 
   function openDialog() {
     setEmail('');
