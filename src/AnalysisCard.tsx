@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import CONFIG from './config/config';
 import './AnalysisCard.css';
+import LazyImage from './LazyImage';
 import type { NewsItem } from './types';
 import { applySeo, absoluteUrl, SITE_URL, SITE_NAME } from './seo';
 
@@ -413,7 +414,7 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
               }}
             >
               <span className="analysis-card-image-wrap" aria-hidden="true">
-                <img
+                <LazyImage
                   className="analysis-card-image"
                   src={getArticleImage(newsItems.find((item) => item.url === analysis.medios[mediaNames[0]]?.urls[0]))}
                   alt=""
@@ -507,7 +508,7 @@ function AnalysisDetail({
                       return (
                         <li key={`${articleUrl}-${index}`}>
                           <article className="analysis-article">
-                            <img
+                            <LazyImage
                               className="analysis-article-image"
                               src={getArticleImage(article)}
                               alt=""

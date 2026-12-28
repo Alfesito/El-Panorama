@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import './SearchPage.css';
 import ErrorPage from './Error';
+import LazyImage from './LazyImage';
 import type { NewsItem, TrendsItem } from './types';
 
 type SearchRequest = {
@@ -329,7 +330,7 @@ export default function NewsView({
                   {imageUrl && (
                     <figure className="news-image-figure">
                       <div className="news-image-wrap">
-                        <img
+                        <LazyImage
                           className="news-image"
                           src={imageUrl}
                           alt={`Imagen de la noticia: ${item.title}`}
@@ -339,6 +340,8 @@ export default function NewsView({
                           referrerPolicy="no-referrer"
                           width={1200}
                           height={675}
+                          immediate={isFeatured}
+                          rootMargin={isFeatured ? '0px' : '300px 0px'}
                         />
                       </div>
                     </figure>
