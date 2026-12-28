@@ -3,6 +3,7 @@ import './SearchPage.css';
 import CONFIG from './config/config';
 import type { NewsItem, TrendsItem } from './types';
 import { applySeo, absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from './seo';
+import AnalysisCard from './AnalysisCard';
 
 type Route =
   | { view: 'analysis'; analysisId: string | null }
@@ -137,7 +138,6 @@ function getErrorMessage(error: unknown): string {
   return error instanceof globalThis.Error ? error.message : String(error);
 }
 
-const AnalysisCard = lazy(() => import('./AnalysisCard'));
 const NewsView = lazy(() => import('./NewsView'));
 const NewsletterDialog = lazy(() => import('./newsletter/NewsletterDialog'));
 
@@ -334,11 +334,12 @@ export default function SearchPage() {
           >
             <img
               className="logo-icon"
-              src={`${import.meta.env.BASE_URL}el-panorama.png`}
+              src={`${import.meta.env.BASE_URL}el-panorama-160.webp`}
               alt=""
               aria-hidden="true"
               width={32}
               height={32}
+              decoding="async"
             />
             <div className="brand-block">
               <p className="brand-title">

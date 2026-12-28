@@ -14,7 +14,7 @@ const SECTION_LABELS = {
 } as const;
 
 type AnalysisSectionKey = keyof typeof SECTION_LABELS;
-const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}el-panorama.png`;
+const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}el-panorama-160.webp`;
 const INITIAL_ANALYSIS_COUNT = 40;
 const ANALYSIS_BATCH_SIZE = 20;
 
