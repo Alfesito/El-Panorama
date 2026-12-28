@@ -1,18 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './SearchPage.css';
+import CONFIG from './config/config';
 import type { NewsItem, TrendsItem } from './types';
 import { applySeo, absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from './seo';
-
-type SearchPageProps = {
-  items: NewsItem[];
-  trends?: TrendsItem[];
-  newsLoading?: boolean;
-  newsError?: string | null;
-};
 
 type Route =
   | { view: 'analysis'; analysisId: string | null }
   | { view: 'news' };
+
+type DataState =
+  | { data: NewsItem[] }
+  | { e: { description: string } };
+
+type TrendsState =
+  | { trends: TrendsItem[] }
+  | { e: { description: string } };
 
 function normalizePathname(pathname: string): string {
   const value = pathname.replace(/\/+$/, '');
@@ -56,6 +58,85 @@ function routeToPath(route: Route): string {
   return '/';
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isOptionalString(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || typeof value === 'string';
+}
+
+function isNewsItem(value: unknown): value is NewsItem {
+  if (!isRecord(value)) return false;
+
+  const imageIsValid =
+    value.image === undefined ||
+    value.image === null ||
+    typeof value.image === 'string' ||
+    (isRecord(value.image) &&
+      isOptionalString(value.image.url) &&
+      isOptionalString(value.image.credits));
+
+  return (
+    typeof value.title === 'string' &&
+    typeof value.url === 'string' &&
+    (value.id === undefined ||
+      typeof value.id === 'string' ||
+      typeof value.id === 'number') &&
+    isOptionalString(value.author) &&
+    isOptionalString(value.date) &&
+    isOptionalString(value.subtitle) &&
+    isOptionalString(value.subtitles) &&
+    isOptionalString(value.body) &&
+    isOptionalString(value.newspaper) &&
+    (value.tags === undefined ||
+      (Array.isArray(value.tags) &&
+        value.tags.every((tag) => typeof tag === 'string'))) &&
+    imageIsValid
+  );
+}
+
+function isTagCounts(value: unknown): value is {
+  title: number;
+  subtitle: number;
+  total: number;
+} {
+  return (
+    isRecord(value) &&
+    typeof value.title === 'number' &&
+    typeof value.subtitle === 'number' &&
+    typeof value.total === 'number'
+  );
+}
+
+function transformTagDictionary(payload: unknown): TrendsItem[] {
+  if (!isRecord(payload)) {
+    throw new TypeError('Formato de tendencias no válido');
+  }
+
+  return Object.entries(payload)
+    .flatMap(([title, value]) =>
+      title.trim().length > 0 && isTagCounts(value)
+        ? [{
+            id: title,
+            title,
+            news_count: value.total,
+            title_count: value.title,
+            subtitle_count: value.subtitle,
+          }]
+        : []
+    )
+    .sort((a, b) =>
+      b.news_count - a.news_count ||
+      a.title.localeCompare(b.title, 'es')
+    )
+    .slice(0, 10);
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof globalThis.Error ? error.message : String(error);
+}
+
 const AnalysisCard = lazy(() => import('./AnalysisCard'));
 const NewsView = lazy(() => import('./NewsView'));
 const NewsletterDialog = lazy(() => import('./newsletter/NewsletterDialog'));
@@ -83,13 +164,88 @@ function NewsletterLauncher() {
   );
 }
 
-export default function SearchPage({ items, trends, newsLoading = false, newsError = null }: SearchPageProps) {
+function routeNeedsNews(route: Route): boolean {
+  return route.view === 'news' || (route.view === 'analysis' && route.analysisId !== null);
+}
+
+export default function SearchPage() {
   const [query, setQuery] = useState('');
   const [searchRequest, setSearchRequest] = useState<SearchRequest | null>(null);
   const [route, setRoute] = useState<Route>(() => parseRouteFromLocation(window.location.pathname, window.location.hash));
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [dataState, setDataState] = useState<DataState>({ data: [] });
+  const [trendsState, setTrendsState] = useState<TrendsState>({ trends: [] });
+  const [newsLoading, setNewsLoading] = useState(() => routeNeedsNews(parseRouteFromLocation(window.location.pathname, window.location.hash)));
+  const [newsError, setNewsError] = useState<string | null>(null);
+  const newsRequestedRef = useRef(false);
   const showAnalysis = route.view === 'analysis';
+  const items = 'data' in dataState ? dataState.data : [];
+  const trends = 'trends' in trendsState ? trendsState.trends : [];
+
+  useEffect(() => {
+    const needsNews = routeNeedsNews(route);
+    if (!needsNews || newsRequestedRef.current) return;
+
+    newsRequestedRef.current = true;
+    let cancelled = false;
+    setNewsLoading(true);
+    setNewsError(null);
+
+    async function downloadData() {
+      try {
+        const response = await fetch(CONFIG.news_url);
+        if (!response.ok) {
+          throw new globalThis.Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const payload: unknown = await response.json();
+        if (!Array.isArray(payload)) {
+          throw new TypeError('Formato de noticias no válido');
+        }
+
+        const data = payload.filter(isNewsItem);
+        if (data.length === 0 && payload.length > 0) {
+          throw new TypeError('Formato de noticias no válido');
+        }
+        if (!cancelled) setDataState({ data });
+      } catch (error: unknown) {
+        if (!cancelled) {
+          const message = getErrorMessage(error);
+          setDataState({ e: { description: message } });
+          setNewsError(message);
+        }
+      } finally {
+        if (!cancelled) setNewsLoading(false);
+      }
+    }
+
+    async function downloadTrends() {
+      try {
+        const response = await fetch(CONFIG.trends_url);
+        if (!response.ok) {
+          throw new globalThis.Error(`HTTP ${response.status}`);
+        }
+
+        const payload: unknown = await response.json();
+        const trends = transformTagDictionary(payload);
+        if (!cancelled) setTrendsState({ trends });
+      } catch (error: unknown) {
+        const message = getErrorMessage(error);
+        if (!cancelled) {
+          setTrendsState({ e: { description: message } });
+          console.warn('Trends no disponibles:', message);
+        }
+      }
+    }
+
+    void downloadData();
+    void downloadTrends();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [route]);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
