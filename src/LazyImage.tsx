@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ImgHTMLAttributes, SyntheticEvent } from 'react';
 
 type LazyImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
@@ -17,13 +17,26 @@ export default function LazyImage({
   const imgRef = useRef<HTMLImageElement>(null);
   const [visible, setVisible] = useState(immediate);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (visible) return;
 
     const element = imgRef.current;
     if (!element) return;
 
     if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const margin = 200;
+    const inView =
+      rect.bottom >= -margin &&
+      rect.top <= window.innerHeight + margin &&
+      rect.right >= -margin &&
+      rect.left <= window.innerWidth + margin;
+
+    if (inView) {
       setVisible(true);
       return;
     }
