@@ -18,6 +18,16 @@ const FALLBACK_IMAGE = `${import.meta.env.BASE_URL}el-panorama-160.webp`;
 const INITIAL_ANALYSIS_COUNT = 40;
 const ANALYSIS_BATCH_SIZE = 20;
 
+type PreloadedFetches = Record<string, Promise<Response> | undefined>;
+
+function consumePreloadedJson(url: string): Promise<Response> | null {
+  const preloaded = (window as Window & { __EP_PRELOAD__?: PreloadedFetches }).__EP_PRELOAD__;
+  const request = preloaded?.[url];
+  if (!request) return null;
+  delete preloaded[url];
+  return request;
+}
+
 type AnalysisDocument = {
   id?: string;
   tema: string;
@@ -219,7 +229,8 @@ export default function AnalysisCard({ newsItems = [], selectedId = null, onSele
       setError(null);
 
       try {
-        const response = await fetch(CONFIG.analysis_url, { signal: controller.signal });
+        const response = await (consumePreloadedJson(CONFIG.analysis_url) ?? fetch(CONFIG.analysis_url, { signal: controller.signal }));
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           throw new Error(`No se pudieron cargar los análisis (HTTP ${response.status}).`);
         }

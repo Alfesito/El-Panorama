@@ -3,7 +3,8 @@ import './SearchPage.css';
 import CONFIG from './config/config';
 import type { NewsItem, TrendsItem } from './types';
 import { applySeo, absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from './seo';
-import AnalysisCard from './AnalysisCard';
+
+const AnalysisCard = lazy(() => import('./AnalysisCard'));
 
 type Route =
   | { view: 'analysis'; analysisId: string | null }
@@ -138,6 +139,16 @@ function getErrorMessage(error: unknown): string {
   return error instanceof globalThis.Error ? error.message : String(error);
 }
 
+type PreloadedFetches = Record<string, Promise<Response> | undefined>;
+
+function consumePreloadedJson(url: string): Promise<Response> | null {
+  const preloaded = (window as Window & { __EP_PRELOAD__?: PreloadedFetches }).__EP_PRELOAD__;
+  const request = preloaded?.[url];
+  if (!request) return null;
+  delete preloaded[url];
+  return request;
+}
+
 const NewsView = lazy(() => import('./NewsView'));
 const NewsletterDialog = lazy(() => import('./newsletter/NewsletterDialog'));
 
@@ -194,7 +205,7 @@ export default function SearchPage() {
 
     async function downloadData() {
       try {
-        const response = await fetch(CONFIG.news_url);
+        const response = await (consumePreloadedJson(CONFIG.news_url) ?? fetch(CONFIG.news_url));
         if (!response.ok) {
           throw new globalThis.Error(`HTTP ${response.status}: ${response.statusText}`);
         }
@@ -222,7 +233,7 @@ export default function SearchPage() {
 
     async function downloadTrends() {
       try {
-        const response = await fetch(CONFIG.trends_url);
+        const response = await (consumePreloadedJson(CONFIG.trends_url) ?? fetch(CONFIG.trends_url));
         if (!response.ok) {
           throw new globalThis.Error(`HTTP ${response.status}`);
         }

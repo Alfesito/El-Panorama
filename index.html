@@ -15,7 +15,40 @@
     <link rel="canonical" href="https://elpanoramax.com/" />
     <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
     <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
-    <link rel="preload" href="https://raw.githubusercontent.com/Alfesito/ObjectiveView/refs/heads/main/data/analisis_noticias.json" as="fetch" crossorigin />
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        var hash = window.location.hash.replace(/^#\/?/, '');
+        var isNews = path === '/noticias' || hash.indexOf('noticias') === 0;
+        var urls = isNews
+          ? [
+              'https://raw.githubusercontent.com/Alfesito/ES-News-Topics/refs/heads/main/data/noticias_24h.json',
+              'https://raw.githubusercontent.com/Alfesito/News_Intelligence/refs/heads/main/data/tags_top30.json'
+            ]
+          : [
+              'https://raw.githubusercontent.com/Alfesito/ObjectiveView/refs/heads/main/data/analisis_noticias.json'
+            ];
+
+        var preload = window.__EP_PRELOAD__ || (window.__EP_PRELOAD__ = {});
+        for (var i = 0; i < urls.length; i++) {
+          var url = urls[i];
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'fetch';
+          link.href = url;
+          link.crossOrigin = 'anonymous';
+          link.fetchPriority = 'high';
+          document.head.appendChild(link);
+
+          if (!preload[url]) {
+            preload[url] = fetch(url, { mode: 'cors' }).catch(function (error) {
+              delete preload[url];
+              throw error;
+            });
+          }
+        }
+      }());
+    </script>
 
     <meta property="og:locale" content="es_ES" />
     <meta property="og:type" content="website" />

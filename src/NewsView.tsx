@@ -339,6 +339,7 @@ export default function NewsView({
                           referrerPolicy="no-referrer"
                           width={1200}
                           height={675}
+                          sizes={isFeatured ? '(max-width: 700px) calc(100vw - 2rem), 38vw' : '(max-width: 700px) 42vw, 220px'}
                         />
                       </div>
                     </figure>
