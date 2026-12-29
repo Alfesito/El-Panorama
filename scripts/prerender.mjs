@@ -43,6 +43,37 @@ function formatDate(date) {
   return d.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+const SECTION_LABELS = {
+  contexto: 'Contexto',
+  desarrollo: 'Desarrollo',
+  cronologia: 'Cronología',
+  situacion_actual: 'Situación actual',
+  perspectivas_informativas: 'Perspectivas informativas',
+  cuestiones_pendientes: 'Cuestiones pendientes',
+};
+
+function sectionLabel(key) {
+  if (SECTION_LABELS[key]) return SECTION_LABELS[key];
+  return String(key)
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function renderSectionHtml(text) {
+  const paragraphs = String(text)
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.split('\n').map((line) => line.trim()).filter(Boolean))
+    .filter((lines) => lines.length > 0);
+
+  return paragraphs.map((lines) => {
+    if (lines.every((line) => line.startsWith('- '))) {
+      const items = lines.map((line) => `<li>${escapeHtml(line.slice(2))}</li>`).join('');
+      return `<ul>${items}</ul>`;
+    }
+    return `<p>${escapeHtml(lines.join(' '))}</p>`;
+  }).join('');
+}
+
 function replaceTag(html, pattern, replacement) {
   if (pattern.test(html)) return html.replace(pattern, replacement);
   return html;
@@ -239,10 +270,12 @@ async function main() {
     const isoDate = safeIso(analysis.fecha_analisis);
     const description = (analysis.secciones?.contexto || `Análisis comparativo de la cobertura mediática sobre ${analysis.tema}.`).replace(/\s+/g, ' ').slice(0, 160).trim();
     const title = `${analysis.tema} | Análisis de cobertura | El Panoramax`;
-    const sections = Object.entries(analysis.secciones || {}).map(([key, text]) => `<section><h2>${escapeHtml(key)}</h2><p>${escapeHtml(String(text).replace(/\s+/g, ' ').slice(0, 500))}</p></section>`).join('');
+    const sections = Object.entries(analysis.secciones || {}).map(([key, text]) => {
+      return `<section><h2>${escapeHtml(sectionLabel(key))}</h2>${renderSectionHtml(text)}</section>`;
+    }).join('');
     const media = Object.entries(analysis.medios || {}).map(([name, data]) => {
       const urls = Array.isArray(data?.urls) ? data.urls : [];
-      const links = urls.slice(0, 5).map((u) => `<li><a href="${escapeHtml(String(u))}" rel="noopener noreferrer" target="_blank">${escapeHtml(String(u))}</a></li>`).join('');
+      const links = urls.map((u) => `<li><a href="${escapeHtml(String(u))}" rel="noopener noreferrer" target="_blank">${escapeHtml(String(u))}</a></li>`).join('');
       return `<section><h3>${escapeHtml(name)}</h3><ul>${links}</ul></section>`;
     }).join('');
 
