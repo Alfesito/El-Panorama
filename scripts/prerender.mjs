@@ -177,9 +177,17 @@ async function main() {
   const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const analyses = await loadAnalyses();
 
+  const latestAnalysisDate = analyses
+    .map((analysis) => safeIso(analysis.fecha_analisis))
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  const latestAnalysisDay = latestAnalysisDate ? latestAnalysisDate.slice(0, 10) : undefined;
+
+  // Todas las páginas de análisis se mantienen indexadas de forma permanente.
   const sitemapEntries = [
-    { loc: `${SITE}/`, changefreq: 'hourly', priority: '1.0' },
-    { loc: `${SITE}/analisis/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE}/`, changefreq: 'hourly', priority: '1.0', lastmod: latestAnalysisDay },
+    { loc: `${SITE}/analisis/`, changefreq: 'daily', priority: '0.9', lastmod: latestAnalysisDay },
     { loc: `${SITE}/noticias/`, changefreq: 'hourly', priority: '0.9' },
     { loc: `${SITE}/sobre/`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${SITE}/metodologia/`, changefreq: 'monthly', priority: '0.5' },
